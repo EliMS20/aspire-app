@@ -1,13 +1,63 @@
-import { Link } from 'expo-router';
-import { Text, View } from "react-native";
+import { Link, useRouter } from 'expo-router';
+import { signInWithEmailAndPassword } from "firebase/auth";
+import React, { useState } from "react";
+import { Alert, Button, Keyboard, TextInput, TouchableWithoutFeedback, View } from "react-native";
+import { auth } from "../../firebase";
+
+
 
 export default function Index() {
+
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    const router = useRouter();
+
+    const handleLogin = async () => {
+      try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      router.replace("/home");
+
+      } catch (error: any) {
+      Alert.alert("error", error.message);
+      }
+    };
+
+
   return (
+    
+
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+
     <View className="flex-1 items-center justify-center bg-white">
-      <Text className="text-x1 font-bold">Login page</Text>
-      <Text>Will setup later with firebase for now this routes to main view</Text>
-      <Link href="../home">bypass login</Link>
+      <TextInput
+        placeholder="Email"
+        placeholderTextColor="gray"
+        value={email}
+        onChangeText={setEmail}
+        className="border w-full p-2 mb-2 rounded"
+        autoCapitalize="none"
+        keyboardType="email-address"
+      />
+
+      <TextInput
+        placeholder="Password"
+        placeholderTextColor="gray"
+        value={password}
+        onChangeText={setPassword}
+        className="border w-full p-2 mb-4 rounded"
+        secureTextEntry
+      />
+      
+      <Button title="Login" onPress={handleLogin} />
+      
+
+      <Link href="../home" onPress={ 
+        async => router.replace("/home")
+      }>temporary bypass login</Link>
     </View>
+
+    </TouchableWithoutFeedback>
 
   );
 }
