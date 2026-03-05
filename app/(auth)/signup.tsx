@@ -1,6 +1,6 @@
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
-import { Alert, Button, Text, TextInput, View } from "react-native";
+import { Alert, Button, Keyboard, TextInput, TouchableWithoutFeedback, View } from "react-native";
 import { auth } from "../../firebase";
 
 const signup = () => {
@@ -11,18 +11,19 @@ const signup = () => {
     const handleSignup = async () => {
         try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        Alert.alert("Success", `User created: ${userCredential.user.email}`);
+        Alert.alert(`successfully made account ${userCredential.user.email}`);
         } catch (error: any) {
-        Alert.alert("Error", error.message);
+        Alert.alert("error", error.message);
         }
     };
 
   return (
-    <View className="flex-1 items-center justify-center bg-white">
-      <Text className="text-x1 font-bold">Daycare management app</Text>
-        
+
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+    <View className="flex-1 items-center justify-center bg-white">        
       <TextInput
         placeholder="Email"
+        placeholderTextColor="gray"
         value={email}
         onChangeText={setEmail}
         className="border w-full p-2 mb-2 rounded"
@@ -32,6 +33,7 @@ const signup = () => {
 
       <TextInput
         placeholder="Password"
+        placeholderTextColor="gray"
         value={password}
         onChangeText={setPassword}
         className="border w-full p-2 mb-4 rounded"
@@ -40,6 +42,7 @@ const signup = () => {
 
       <Button title="Sign Up" onPress={handleSignup} />
     </View>
+    </TouchableWithoutFeedback>
 
     
   );
