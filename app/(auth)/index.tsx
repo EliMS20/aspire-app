@@ -55,6 +55,10 @@ export default function Index() {
       <Link href="../home" onPress={ 
         async => router.replace("/home")
       }>temporary bypass login</Link>
+
+      <Link href="../parent-home" onPress={ 
+        async => router.replace("/parent-home")
+      }> bypass to parent-view</Link>
     </View>
 
     </TouchableWithoutFeedback>
