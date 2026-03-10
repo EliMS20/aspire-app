@@ -9,17 +9,18 @@ app.get('/', async (req, res) => {
 });
 
 // sample query 
-app.get('/test', async (req,res) =>{
+app.get('/test_query', async (req,res) =>{
     try {
-        const [rows] = await pool.query('SELECT * from tableName');
+
+        // change table name
+        const [rows] = await pool.query('SELECT * from test_table');
         res.status(200).json(rows);
         console.log(rows);
 
         /*
             responds with a json file, e.g.
             [
-                { id: 1, name: 'Alice', age: 25 },
-                { id: 2, name: 'Bob', age: 30 }
+                { id: 1, name: 'John'},
             ]
         */
     }
