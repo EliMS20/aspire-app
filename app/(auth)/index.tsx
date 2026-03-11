@@ -16,7 +16,26 @@ export default function Index() {
     const handleLogin = async () => {
       try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      router.replace("/home");
+      
+      // send email to backend and determine user's type
+      const response = await fetch("http://192.168.1.78:3000/check_user_type", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({email: userCredential.user.email}),
+      });
+      
+      const data = await response.json();
+
+      if (response.ok){
+        if (data.role === 'parent'){
+          router.replace("/parent-home");
+        }
+      }
+      else{
+        Alert.alert("login error", data.message);
+      }
 
       } catch (error: any) {
       Alert.alert("error", error.message);
