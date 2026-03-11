@@ -3,6 +3,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
 import { Alert, Button, Keyboard, TextInput, TouchableWithoutFeedback, View } from "react-native";
 import { auth } from "../../firebase";
+import { useParentStore } from '../../store/parentStore';
 
 
 
@@ -25,11 +26,22 @@ export default function Index() {
         },
         body: JSON.stringify({email: userCredential.user.email}),
       });
-      
+
       const data = await response.json();
 
       if (response.ok){
         if (data.role === 'parent'){
+
+          useParentStore.getState().setParent({
+              email: userCredential.user.email,
+              role: data.role,
+              f_name: data.user.first_name,
+              l_name: data.user.last_name,
+              phone_number: data.user.phone_number,
+          });
+
+          useParentStore.getState().setChildren(data.children);
+
           router.replace("/parent-home");
         }
       }
