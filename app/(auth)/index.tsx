@@ -3,6 +3,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
 import { Alert, Button, Keyboard, TextInput, TouchableWithoutFeedback, View } from "react-native";
 import { auth } from "../../firebase";
+import { useParentStore } from '../../store/parentStore';
 
 
 
@@ -16,7 +17,37 @@ export default function Index() {
     const handleLogin = async () => {
       try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      router.replace("/home");
+      
+      // send email to backend and determine user's type
+      const response = await fetch("http://192.168.1.78:3000/check_user_type", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({email: userCredential.user.email}),
+      });
+
+      const data = await response.json();
+
+      if (response.ok){
+        if (data.role === 'parent'){
+
+          useParentStore.getState().setParent({
+              email: userCredential.user.email,
+              role: data.role,
+              f_name: data.user.first_name,
+              l_name: data.user.last_name,
+              phone_number: data.user.phone_number,
+          });
+
+          useParentStore.getState().setChildren(data.children);
+
+          router.replace("/parent-home");
+        }
+      }
+      else{
+        Alert.alert("login error", data.message);
+      }
 
       } catch (error: any) {
       Alert.alert("error", error.message);

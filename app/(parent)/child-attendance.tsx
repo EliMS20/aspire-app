@@ -2,6 +2,7 @@ import { Calendar, CheckCircle, Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useParentStore } from '../../store/parentStore';
 
 export default function AttendanceScreen() {
   const [selectedDate, setSelectedDate] = useState('');
@@ -18,6 +19,14 @@ export default function AttendanceScreen() {
       setReason('');
     }, 3000);
   };
+
+  const children =  useParentStore((state) => state.children) as {
+        child_id: number;
+        first_name: string;
+        last_name: string;
+        birthdate: string;
+      }[];;
+  
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-orange-600">
@@ -57,11 +66,13 @@ export default function AttendanceScreen() {
                     </Text>
                     <View className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex-row items-center gap-3">
                       <View className="w-10 h-10 bg-orange-400 rounded-full items-center justify-center">
-                        <Text className="text-white font-semibold">JD</Text>
+                        <Text className="text-white font-semibold">
+                          {children[0].first_name[0]}{children[0].last_name[0]}
+                        </Text>
                       </View>
                       <View>
                         <Text className="font-medium text-gray-900">
-                          Jane Doe
+                          {children[0].first_name} {children[0].last_name}
                         </Text>
                         <Text className="text-sm text-gray-600">
                           Information

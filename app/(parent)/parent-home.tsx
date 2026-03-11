@@ -1,6 +1,7 @@
 import { Bell, Calendar, Clock } from 'lucide-react-native';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useParentStore } from '../../store/parentStore';
 
 interface Event {
   id: string;
@@ -14,7 +15,7 @@ interface Event {
 const upcomingEvents: Event[] = [
   {
     id: '1',
-    title: 'Example event',
+    title: 'Hardcoded event',
     date: '2026-03-12',
     time: '2:00 PM',
     description: "Add basic info here",
@@ -23,6 +24,16 @@ const upcomingEvents: Event[] = [
 ];
 
 export default function HomeScreen() {
+
+  const parent = useParentStore((state) => state.parent);
+  const children =  useParentStore((state) => state.children) as {
+    child_id: number;
+    first_name: string;
+    last_name: string;
+    birthdate: string;
+  }[];;
+
+
   const getEventColor = (type: Event['type']) => {
     switch (type) {
       case 'event':
@@ -59,7 +70,7 @@ export default function HomeScreen() {
               <View>
                 <Text className="text-sm text-white/90">Welcome back,</Text>
                 <Text className="text-2xl font-semibold text-white mt-1">
-                  John Doe
+                  {parent.f_name} {parent.l_name}
                 </Text>
               </View>
               <TouchableOpacity className="p-2 bg-blue-700 rounded-full relative">
@@ -72,17 +83,20 @@ export default function HomeScreen() {
             <View className="bg-white/10 rounded-xl p-4 border border-white/20">
               <View className="flex-row items-center gap-4">
                 <View className="w-14 h-14 bg-blue-400 rounded-full items-center justify-center">
-                  <Text className="text-white text-xl font-semibold">JD</Text>
+                  <Text className="text-white text-xl font-semibold">
+                    {children[0].first_name[0]}{children[0].last_name[0]}
+                  </Text>
                 </View>
                 <View>
-                  <Text className="font-medium text-white">Jane Doe</Text>
+                  <Text className="font-medium text-white">{children[0].first_name} {children[0].last_name}</Text>
                   <Text className="text-sm text-white/90">
-                    Age 6 · Some other info
+                    Birthdate: {new Date(children[0].birthdate).toLocaleDateString()}
                   </Text>
                 </View>
               </View>
             </View>
           </View>
+          
 
           {/* Quick Stats */}
           <View className="px-6 -mt-4 mb-6">
@@ -90,13 +104,13 @@ export default function HomeScreen() {
               <View className="flex-row">
                 <View className="flex-1 items-center">
                   <Text className="text-2xl font-semibold text-blue-600">
-                    98%
+                    _%
                   </Text>
                   <Text className="text-xs text-gray-600 mt-1">Attendance</Text>
                 </View>
                 <View className="w-px bg-gray-200" />
                 <View className="flex-1 items-center">
-                  <Text className="text-2xl font-semibold text-green-600">5</Text>
+                  <Text className="text-2xl font-semibold text-green-600"> _</Text>
                   <Text className="text-xs text-gray-600 mt-1">
                     Events This Month
                   </Text>
