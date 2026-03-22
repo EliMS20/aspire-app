@@ -20,7 +20,7 @@ rename env.example to .env
 host the mysql server (watch tutorial or something if you dont know how)
 
 for expo development server:
-1) run npm install
+1) run npm install (make sure to run npm audit fix if it mentions vulnerabilities)
 2) run npx expo start
 3) press w in terminal (opens web development view)
 
