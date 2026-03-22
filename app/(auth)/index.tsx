@@ -1,7 +1,7 @@
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
-import { Alert, Button, Keyboard, TextInput, TouchableWithoutFeedback, View } from "react-native";
+import { Alert, Button, TextInput, View } from "react-native";
 import { auth } from "../../firebase";
 import { useParentStore } from '../../store/parentStore';
 
@@ -15,18 +15,22 @@ export default function Index() {
     const router = useRouter();
 
     const handleLogin = async () => {
+
+      console.log("login button pressed");
       try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      
+      console.log("firebase signin success");
+
       // send email to backend and determine user's type
-      const response = await fetch("http://192.168.1.78:3000/check_user_type", {
+      const response = await fetch("http://localhost:3000/check_user_type", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({email: userCredential.user.email}),
       });
-
+      console.log("sent post request");
+      
       const data = await response.json();
 
       if (response.ok){
@@ -56,10 +60,6 @@ export default function Index() {
 
 
   return (
-    
-
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-
     <View className="flex-1 items-center justify-center bg-white">
       <TextInput
         placeholder="Email"
@@ -81,18 +81,6 @@ export default function Index() {
       />
       
       <Button title="Login" onPress={handleLogin} />
-      
-
-      <Link href="../home" onPress={ 
-        async => router.replace("/home")
-      }>temporary bypass login</Link>
-
-      <Link href="../parent-home" onPress={ 
-        async => router.replace("/parent-home")
-      }> bypass to parent-view</Link>
     </View>
-
-    </TouchableWithoutFeedback>
-
   );
 }

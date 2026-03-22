@@ -1,9 +1,11 @@
 const express = require('express');
 const pool = require('./db');
+const cors = require('cors');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+app.use(cors());
 app.use(express.json());
 
 // import modular routes here
@@ -31,6 +33,7 @@ app.get('/test_query', async (req,res) =>{
 
 // login button pressed
 app.post('/check_user_type', async (req, res) =>{
+    console.log("received post request");
     const { email } = req.body;
     if (!email) return res.status(400).json({ message: 'Email is missing' });
     try {
