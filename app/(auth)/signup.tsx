@@ -1,6 +1,6 @@
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
-import { Alert, Button, Keyboard, TextInput, TouchableWithoutFeedback, View } from "react-native";
+import { Alert, Button, TextInput, View } from "react-native";
 import { auth } from "../../firebase";
 
 const signup = () => {
@@ -18,8 +18,6 @@ const signup = () => {
     };
 
   return (
-
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
     <View className="flex-1 items-center justify-center bg-white">        
       <TextInput
         placeholder="Email"
@@ -42,9 +40,6 @@ const signup = () => {
 
       <Button title="Sign Up" onPress={handleSignup} />
     </View>
-    </TouchableWithoutFeedback>
-
-    
   );
 }
 
