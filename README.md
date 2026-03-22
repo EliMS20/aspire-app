@@ -27,3 +27,10 @@ for expo development server:
 
 to host node js server:
 1) node server.js
+
+if you're lost and don't know where to go:
+- app/  contains the react native pages
+- server.js is where the main backend logic goes, but i'd suggest making your own modules and then importing them into server.js
+- current_schema.sql is where you go to modify the database if needed (not good practice to store it here but this a toy app)
+- this project uses nativewind, so you can use tailwind-style styling in your react native pages
+- note that we use zustand for data persistance upon login (just google or ask AI how it works)
