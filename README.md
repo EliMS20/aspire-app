@@ -1,6 +1,7 @@
 Aspire daycare management app
 
-first setup database with mysql
+first setup database with mysql (can use the current_schema.sql file)
+Make srue that any changes you make to the database are added to current_schema.sql file
 
 find your wireless lan address using ipconfig (this is for windows not sure about other OS)
 
