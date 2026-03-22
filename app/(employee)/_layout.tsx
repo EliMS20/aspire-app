@@ -20,23 +20,23 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="parent-home"
+        name="employee-home"
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => <Home color={color} size={size} />,
         }}
       />
       <Tabs.Screen
-        name="child-attendance"
+        name="roster"
         options={{
-          title: 'Attendance',
+          title: 'Roster',
           tabBarIcon: ({ color, size }) => (
             <ClipboardList color={color} size={size} />
           ),
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="emp-profile"
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
