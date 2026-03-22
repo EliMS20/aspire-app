@@ -19,7 +19,7 @@ export default function Index() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       
       // send email to backend and determine user's type
-      const response = await fetch("http://192.168.1.78:3000/check_user_type", {
+      const response = await fetch("http://192.168.1.77:3000/check_user_type", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -90,6 +90,15 @@ export default function Index() {
       <Link href="../parent-home" onPress={ 
         async => router.replace("/parent-home")
       }> bypass to parent-view</Link>
+
+      <Link 
+  href="/employee-home" 
+  onPress={() => router.replace("/employee-home")}
+  className="mt-4 text-emerald-600 font-bold"
+>
+  Bypass to Employee View
+</Link>
+  
     </View>
 
     </TouchableWithoutFeedback>
