@@ -81,6 +81,14 @@ export default function Index() {
       />
       
       <Button title="Login" onPress={handleLogin} />
+        <Link 
+      href="/employee-home" 
+      onPress={() => router.replace("/employee-home")}
+      className="mt-4 text-emerald-600 font-bold"
+    >
+      Bypass to Employee View
+    </Link> 
+  
     </View>
   );
 }
