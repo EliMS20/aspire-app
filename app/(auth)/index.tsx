@@ -1,10 +1,9 @@
-import { useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
 import { Alert, Button, TextInput, View } from "react-native";
 import { auth } from "../../firebase";
 import { useParentStore } from '../../store/parentStore';
-
 
 
 export default function Index() {
@@ -81,7 +80,8 @@ export default function Index() {
       />
       
       <Button title="Login" onPress={handleLogin} />
-        <Link 
+        
+    <Link 
       href="/employee-home" 
       onPress={() => router.replace("/employee-home")}
       className="mt-4 text-emerald-600 font-bold"
