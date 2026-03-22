@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { ClipboardList, Home, User } from 'lucide-react-native';
+import { Baby, ClipboardList, Home, User } from 'lucide-react-native';
 
 export default function TabsLayout() {
   return (
@@ -26,6 +26,15 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Home color={color} size={size} />,
         }}
       />
+
+      <Tabs.Screen
+        name="parent-children"
+        options={{
+          title: 'Children',
+          tabBarIcon: ({ color, size }) => <Baby color={color} size={size} />,
+        }}
+      />
+
       <Tabs.Screen
         name="child-attendance"
         options={{
