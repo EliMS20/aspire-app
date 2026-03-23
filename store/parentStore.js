@@ -1,17 +1,42 @@
+//parentStore.js
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware.js';
 
 export const useParentStore = create(
   persist(
-    (set) => ({
+    (set, get) => ({
       parent: null,
       children: [],
+      absences: [],
 
       setParent: (parentData) => set({ parent: parentData }),
       setChildren: (childrenData) => set({ children: childrenData }),
+      setAbsences: (absenceData) => set({absences: absenceData}),
 
-      logout: () => set({ parent: null, children: [] }),
+      fetchAbsences: async () => {
+        const { children } = get();
+        if (!children || children.length === 0) return;
+
+        const ids = children.map(child => child.child_id);
+        
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_absences", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ child_ids: ids }),
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            set({ absences: data });
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      },
+
+      logout: () => set({ parent: null, children: [], absences: [] }),
     }),
     {
       name: 'parent-storage', 
