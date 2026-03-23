@@ -12,6 +12,8 @@ export default function Index() {
     const [password, setPassword] = useState("");
 
     const router = useRouter();
+    const setParent = useParentStore((state) => state.setParent);
+    const setChildren = useParentStore((state)=> state.setChildren)
 
     const handleLogin = async () => {
 
@@ -35,7 +37,7 @@ export default function Index() {
       if (response.ok){
         if (data.role === 'parent'){
 
-          useParentStore.getState().setParent({
+          setParent({
               email: userCredential.user.email,
               role: data.role,
               f_name: data.user.first_name,
@@ -43,7 +45,7 @@ export default function Index() {
               phone_number: data.user.phone_number,
           });
 
-          useParentStore.getState().setChildren(data.children);
+          setChildren(data.children);
 
           router.replace("/parent-home");
         }

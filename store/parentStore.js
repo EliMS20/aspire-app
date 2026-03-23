@@ -1,15 +1,21 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware.js';
 
-export const useParentStore = create((set) => ({
-  // The initial state
-  parent: null,
-  children: [],
+export const useParentStore = create(
+  persist(
+    (set) => ({
+      parent: null,
+      children: [],
 
-  // Action to save user data
-  setParent: (parentData) => set({ parent: parentData }),
+      setParent: (parentData) => set({ parent: parentData }),
+      setChildren: (childrenData) => set({ children: childrenData }),
 
-  setChildren: (childrenData) => set({ children: childrenData }),
-
-  // Action to clear user data (Logout)
-  logout: () => set({ parent: null, children: [] }),
-}));
+      logout: () => set({ parent: null, children: [] }),
+    }),
+    {
+      name: 'parent-storage', 
+      storage: createJSONStorage(() => AsyncStorage),
+    }
+  )
+);
