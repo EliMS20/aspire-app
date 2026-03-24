@@ -85,32 +85,51 @@ export default function AttendanceScreen() {
                   {/* Child Selection */}
                   <View>
                     <Text className="text-sm font-medium text-gray-700 mb-2">
-                      Child
+                      Select Child
                     </Text>
 
-                    {children.map(child => (
-                      <TouchableOpacity
-                        key={child.child_id}
-                        onPress={() => setSelectedChildId(child.child_id)}
-                        className={`bg-gray-50 border ${
-                          selectedChildId === child.child_id ? 'border-orange-600' : 'border-gray-200'
-                        } rounded-lg p-3 flex-row items-center gap-3 mb-2`}
-                      >
-                        <View className="w-10 h-10 bg-orange-400 rounded-full items-center justify-center">
-                          <Text className="text-white font-semibold">
-                            {child.first_name[0]}{child.last_name[0]}
-                          </Text>
-                        </View>
-                        <View>
-                          <Text className="font-medium text-gray-900">
-                            {child.first_name} {child.last_name}
-                          </Text>
-                          <Text className="text-sm text-gray-600">
-                            Information
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    ))}
+                    <ScrollView 
+                      horizontal 
+                      showsHorizontalScrollIndicator={true}
+                      contentContainerStyle={{ 
+                        paddingBottom: 12, // Space for the scrollbar
+                        gap: 12 
+                      }}
+                    >
+                      {children.map(child => (
+                        <TouchableOpacity
+                          key={child.child_id}
+                          onPress={() => setSelectedChildId(child.child_id)}
+                          activeOpacity={0.7}
+                          className={`bg-gray-50 border ${
+                            selectedChildId === child.child_id 
+                              ? 'border-orange-600 bg-orange-50' 
+                              : 'border-gray-200'
+                          } rounded-xl p-3 flex-row items-center w-56`}
+                        >
+                          <View className={`w-10 h-10 ${
+                            selectedChildId === child.child_id ? 'bg-orange-600' : 'bg-orange-400'
+                          } rounded-full items-center justify-center`}>
+                            <Text className="text-white font-semibold">
+                              {child.first_name[0]}{child.last_name[0]}
+                            </Text>
+                          </View>
+                          <View className="ml-3 flex-1">
+                            <Text 
+                              className={`font-medium ${
+                                selectedChildId === child.child_id ? 'text-orange-900' : 'text-gray-900'
+                              }`}
+                              numberOfLines={1}
+                            >
+                              {child.first_name} {child.last_name}
+                            </Text>
+                            <Text className="text-xs text-gray-500">
+                              Click to select
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
                   </View>
 
                   {/* Date Input */}
