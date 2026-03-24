@@ -9,10 +9,11 @@ export const useParentStore = create(
       parent: null,
       children: [],
       absences: [],
+      child_allergies: [],
+      child_med_notes: [],
 
       setParent: (parentData) => set({ parent: parentData }),
       setChildren: (childrenData) => set({ children: childrenData }),
-      setAbsences: (absenceData) => set({absences: absenceData}),
 
       fetchAbsences: async () => {
         const { children } = get();
@@ -32,6 +33,52 @@ export const useParentStore = create(
             set({ absences: data });
           }
         } catch (error) {
+          console.error(error);
+        }
+      },
+
+      fetchAllergies: async () => {
+        const { children } = get();
+        if (!children || children.length === 0) return;
+        
+        const ids = children.map(child => child.child_id);
+
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_allergies", {
+            method: "POST",
+            headers: { "Content-Type": "application/json"},
+            body: JSON.stringify({child_ids: ids}),
+          });
+
+          const data = await response.json();
+          if (response.ok){
+            set({ child_allergies: data });
+          }
+        }
+        catch (error) {
+          console.error(error);
+        }
+      },
+
+      fetchMedNotes: async () => {
+        const { children } = get();
+        if (!children || children.length === 0) return;
+        
+        const ids = children.map(child => child.child_id);
+
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_med_notes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json"},
+            body: JSON.stringify({child_ids: ids}),
+          });
+
+          const data = await response.json();
+          if (response.ok){
+            set({ child_med_notes: data });
+          }
+        }
+        catch (error) {
           console.error(error);
         }
       },
