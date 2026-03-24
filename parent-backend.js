@@ -83,31 +83,64 @@ router.post('/get_med_notes', async (req, res) => {
  * Update a specific medical note for a child
  * Expects { child_id, old_note, new_note } in body
  */
-router.put('/update_note', async (req, res) => {
-    const { child_id, old_note, new_note } = req.body;
+router.put('/update_med_note', async (req, res) => {
+  const { child_id, old_note, new_note } = req.body;
 
-    if (!child_id || !old_note || !new_note) {
-        return res.status(400).json({ message: 'child_id, old_note, and new_note are required' });
+  if (!child_id || !old_note || !new_note) {
+    return res.status(400).json({ message: "Missing required fields" });
+  }
+
+  try {
+    const [result] = await pool.query(
+      `UPDATE medical_notes
+       SET medical_note = ?
+       WHERE child_id = ? AND medical_note = ?;`,
+      [new_note, child_id, old_note]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Note not found" });
     }
 
-    try {
-        const [result] = await pool.query(`
-            UPDATE medical_notes
-            SET medical_note = ?
-            WHERE child_id = ? AND medical_note = ?;
-        `, [new_note, child_id, old_note]);
-
-        if (result.affectedRows === 0) {
-            return res.status(404).json({ message: 'No matching medical note found for this child' });
-        }
-
-        res.status(200).json({ message: 'Medical note updated successfully' });
-    } catch (e) {
-        console.error(e);
-        res.status(500).json({ message: 'Server error'});
+    res.status(200).json({ message: "Medical note updated successfully" });
+  } catch (e) {
+    // handle duplicate key error gracefully
+    if (e.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: "A note with this text already exists for this child" });
     }
+    console.error(e);
+    res.status(500).json({ message: "Server error" });
+  }
 });
 
+router.put('/update_allergy', async (req, res) => {
+  const { child_id, old_allergy, new_allergy } = req.body;
+
+  if (!child_id || !old_allergy || !new_allergy) {
+    return res.status(400).json({ message: "Missing required fields" });
+  }
+
+  try {
+    const [result] = await pool.query(
+      `UPDATE allergies
+       SET allergy = ?
+       WHERE child_id = ? AND allergy = ?;`,
+      [new_allergy, child_id, old_allergy]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Allergy not found" });
+    }
+
+    res.status(200).json({ message: "Allergy updated successfully" });
+  } catch (e) {
+    if (e.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: "This allergy already exists for the child" });
+    }
+    console.error(e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 /**
  * Add a new medical note for a child

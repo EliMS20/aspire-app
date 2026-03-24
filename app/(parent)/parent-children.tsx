@@ -1,7 +1,7 @@
 import { useParentStore } from '@/store/parentStore';
 import { MaterialIcons } from '@expo/vector-icons'; // for pencil/edit and X icons
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ParentChildren() {
@@ -52,7 +52,7 @@ export default function ParentChildren() {
         fetchAllergies();
       } else {
         const data = await response.json();
-        Alert.alert('Error', data.message);
+        window.alert(data.message);
       }
     } catch (e) {
       console.error(e);
@@ -73,7 +73,7 @@ export default function ParentChildren() {
         fetchMedNotes();
       } else {
         const data = await response.json();
-        Alert.alert('Error', data.message);
+        window.alert(data.message);
       }
     } catch (e) {
       console.error(e);
@@ -111,19 +111,20 @@ export default function ParentChildren() {
     if (!newAllergy || !newAllergy.trim()) return;
 
     try {
-      await fetch('http://localhost:3000/parents/delete_allergy', {
-        method: 'DELETE',
+      const response = await fetch('http://localhost:3000/parents/update_allergy', {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ child_id, allergy: oldAllergy }),
+        body: JSON.stringify({ child_id, old_allergy: oldAllergy, new_allergy: newAllergy }),
       });
 
-      await fetch('http://localhost:3000/parents/add_allergy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ child_id, allergy: newAllergy }),
-      });
+      const data = await response.json();
 
-      fetchAllergies(); 
+      if (!response.ok) {
+        alert(data.message); // e.g., duplicate allergy
+        return;
+      }
+
+      fetchAllergies(); // refresh Zustand store
     } catch (e) {
       console.error(e);
     }
@@ -134,19 +135,20 @@ export default function ParentChildren() {
     if (!newNote || !newNote.trim()) return;
 
     try {
-      await fetch('http://localhost:3000/parents/delete_med_note', {
-        method: 'DELETE',
+      const response = await fetch('http://localhost:3000/parents/update_med_note', {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ child_id, medical_note: oldNote }),
+        body: JSON.stringify({ child_id, old_note: oldNote, new_note: newNote }),
       });
 
-      await fetch('http://localhost:3000/parents/add_note', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ child_id, new_note: newNote }),
-      });
+      const data = await response.json();
 
-      fetchMedNotes(); 
+      if (!response.ok) {
+        alert(data.message); // e.g., duplicate note
+        return;
+      }
+
+      fetchMedNotes(); // refresh Zustand store
     } catch (e) {
       console.error(e);
     }
