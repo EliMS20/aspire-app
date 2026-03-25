@@ -47,9 +47,14 @@ export default function AttendanceScreen() {
   type Absence = {
     child_id: number;
     dates_absent: string;
+    reason: string;
   };
 
   const absencesTyped = absences as Absence[];
+
+  const filteredAbsences = selectedChildId
+  ? absencesTyped.filter(a => a.child_id === selectedChildId).slice(0,5)
+  : absencesTyped.slice(0,5);
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-orange-600">
@@ -188,15 +193,14 @@ export default function AttendanceScreen() {
           {/* absences */}
           <View className="mt-6 mb-6">
             <Text className="text-lg font-semibold text-gray-900 mb-3">
-              Recent Absences
+              Child's Recent Absences
             </Text>
 
-            {absencesTyped.length > 0 &&
-              absencesTyped.map((absence: Absence, index: number) => {
+            {filteredAbsences.length > 0 &&
+              filteredAbsences.map((absence: Absence, index: number) => {
                 const child = children.find(c => c.child_id === absence.child_id);
                 const childName = child ? `${child.first_name} ${child.last_name}` : 'Unknown Child';
 
-              
                 const formattedDate = new Date(absence.dates_absent).toLocaleDateString('en-US', {
                   year: 'numeric',
                   month: 'long',
@@ -214,6 +218,9 @@ export default function AttendanceScreen() {
                       </Text>
                       <Text className="text-sm text-gray-600 mt-1">
                         {childName}
+                      </Text>
+                      <Text className="text-sm text-gray-600 mt-1">
+                        {absence.reason}
                       </Text>
                     </View>
                   </View>
