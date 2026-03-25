@@ -43,6 +43,9 @@ for expo development server:
 to host node js server:
 1) <code>node server.js</code>
 
+sample parent account:
+- use alice@example.com, password123
+
 <h2> if you're lost and don't know where to go: </h2>
 
 react native views: 
