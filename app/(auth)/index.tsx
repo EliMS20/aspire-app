@@ -38,11 +38,13 @@ export default function Index() {
         if (data.role === 'parent'){
 
           setParent({
-              email: userCredential.user.email,
+              email: data.user.email,
               role: data.role,
               f_name: data.user.first_name,
               l_name: data.user.last_name,
               phone_number: data.user.phone_number,
+              parent_id: data.user.parent_id,
+              address: data.user.home_address
           });
 
           setChildren(data.children);

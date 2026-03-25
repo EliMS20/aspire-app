@@ -255,4 +255,33 @@ router.delete('/delete_allergy', async (req, res) => {
 });
 
 
+// In your existing router file, e.g., parent-backend.js
+router.post('/get_emergency_contacts', async (req, res) => {
+    const { parent_id } = req.body;
+
+    // Validate input
+    if (!parent_id) {
+        return res.status(400).json({ message: "parent_id is required" });
+    }
+
+    try {
+        const [rows] = await pool.query(`
+            SELECT first_name, last_name, contact_phone, relationship
+            FROM emergency_contacts
+            WHERE parent_id = ?;
+        `, [parent_id]);
+        
+        if (rows.length === 0) {
+            return res.status(404).json({ message: "No emergency contacts found for this parent" });
+        }
+
+        res.status(200).json(rows);
+        console.log(rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ message: "Server error" });
+    }
+});
+
+
 module.exports = router;

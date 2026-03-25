@@ -11,6 +11,7 @@ export const useParentStore = create(
       absences: [],
       child_allergies: [],
       child_med_notes: [],
+      emergency_contacts: [],
 
       setParent: (parentData) => set({ parent: parentData }),
       setChildren: (childrenData) => set({ children: childrenData }),
@@ -83,7 +84,31 @@ export const useParentStore = create(
         }
       },
 
-      logout: () => set({ parent: null, children: [], absences: [] }),
+      fetchEmergencyContacts: async () => {
+        const {parent} = get();
+        if (!parent) return;
+
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_emergency_contacts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ parent_id: parent.parent_id }),
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            set({ emergency_contacts: data });
+          } else {
+            console.error("Failed to fetch emergency contacts:", data.message);
+          }
+        } catch (error) {
+          console.error("Error fetching emergency contacts:", error);
+        }
+      },
+
+      logout: () => set({ parent: null, children: [], 
+        absences: [], emergency_contacts: [], child_allergies: [],
+        child_med_notes: [], }),
     }),
     {
       name: 'parent-storage', 

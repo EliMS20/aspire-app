@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Bell, LogOut, Mail, MapPin, Phone, Settings, Users } from 'lucide-react-native';
+import { LogOut, Mail, MapPin, Phone, Settings, Users } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { auth } from "../../firebase";
@@ -13,7 +14,20 @@ export default function ProfileScreen() {
       first_name: string;
       last_name: string;
       birthdate: string;
-    }[];;
+    }[];
+
+  const emergencyContacts = useParentStore((state) => state.emergency_contacts) as {
+    first_name: string;
+    last_name: string;
+    contact_phone: string;
+    relationship?: string | null;
+  }[];
+  const fetchEmergencyContacts = useParentStore((state) => state.fetchEmergencyContacts);
+
+  useEffect(() => {
+    fetchEmergencyContacts();
+    console.log(emergencyContacts);
+  }, []);
 
 
   const handleLogout = async () => {
@@ -88,7 +102,7 @@ export default function ProfileScreen() {
                   <View>
                     <Text className="text-xs text-gray-500">Address</Text>
                     <Text className="text-sm text-gray-700">
-                      Haven't added addresses yet
+                      {parent.address}
                     </Text>
                   </View>
                 </View>
@@ -137,26 +151,37 @@ export default function ProfileScreen() {
               Emergency Contacts
             </Text>
             <View className="bg-white rounded-xl shadow-md">
-              <View className="p-4 border-b border-gray-100 flex-row items-center gap-3">
-                <View className="w-10 h-10 bg-gray-200 rounded-full items-center justify-center">
-                  <Users color="#4b5563" size={20} />
+              {emergencyContacts.length === 0 ? (
+                <View className="p-4">
+                  <Text className="text-gray-500">No emergency contacts added</Text>
                 </View>
-                <View className="flex-1">
-                  <Text className="font-medium text-gray-900">
-                    Hardcoded Sample
-                  </Text>
-                  <Text className="text-sm text-gray-600">
-                    Relationship · (123) 456-789
-                  </Text>
-                </View>
-              </View>
+              ) : (
+                emergencyContacts.map((contact, index) => (
+                  <View key={index} className="p-4 border-b border-gray-100 flex-row items-center gap-3">
+                    <View className="w-10 h-10 bg-gray-200 rounded-full items-center justify-center">
+                      <Users color="#4b5563" size={20} />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="font-medium text-gray-900">
+                        {contact.first_name} {contact.last_name}
+                      </Text>
+                      <Text className="text-sm text-gray-600">
+                        Relationship to children: {contact.relationship}
+                      </Text>
+                      <Text className="text-sm text-gray-600">
+                        ({contact.contact_phone.slice(0,3)}) {contact.contact_phone.slice(4)}
+                      </Text>
+                    </View>
+                  </View>
+                ))
+              )}
             </View>
           </View>
 
           {/* Settings Options */}
           <View className="px-6 mb-6">
             <View className="bg-white rounded-xl shadow-md">
-              <TouchableOpacity className="p-4 border-b border-gray-100 flex-row items-center gap-3">
+              {/* <TouchableOpacity className="p-4 border-b border-gray-100 flex-row items-center gap-3">
                 <Bell color="#4b5563" size={20} />
                 <Text className="flex-1 text-gray-900">
                   Notification Settings
@@ -167,7 +192,7 @@ export default function ProfileScreen() {
                 <Settings color="#4b5563" size={20} />
                 <Text className="flex-1 text-gray-900">Account Settings</Text>
                 <Text className="text-sm text-gray-500">›</Text>
-              </TouchableOpacity>
+              </TouchableOpacity> */}
               <TouchableOpacity className="p-4 flex-row items-center gap-3" onPress={handleLogout}>
                 <LogOut color="#dc2626" size={20} />
                 <Text className="flex-1 text-red-600">Log Out</Text>
