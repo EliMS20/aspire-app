@@ -302,5 +302,40 @@ router.post('/get_emergency_contacts', async (req, res) => {
     }
 });
 
+/**
+ * Upload a single-date absence
+ * Uses the standard pool.query pattern
+ */
+router.post('/upload_absence', async (req, res) => {
+    const { child_id, date_absent, reason } = req.body;
+
+    if (!child_id || !date_absent) {
+        return res.status(400).json({ message: 'child_id and date_absent are required' });
+    }
+
+    try {
+        // insert into attendance_record
+        await pool.query(`
+            INSERT INTO attendance_record (child_id, dates_absent, reason)
+            VALUES (?, ?, ?);
+        `, [child_id, date_absent, reason || null]);
+
+        // insert into belongs_to
+        await pool.query(`
+            INSERT INTO belongs_to (child_id, dates_absent)
+            VALUES (?, ?);
+        `, [child_id, date_absent]);
+
+        res.status(201).json({ message: 'Absence recorded successfully' });
+
+    } catch (e) {
+        if (e.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ message: 'An absence record already exists for this child on this date' });
+        }
+        
+        console.error(e);
+        res.status(500).json({ message: 'Server error'});
+    }
+});
 
 module.exports = router;
