@@ -64,7 +64,7 @@ export const useParentStore = create(
         const ids = children.map(child => child.child_id);
 
         try {
-          const response = await fetch("http://localhost:3000/parents/get_allergies", {
+          const response = await fetch("http://localhost:3000/medical/get_allergies", {
             method: "POST",
             headers: { "Content-Type": "application/json"},
             body: JSON.stringify({child_ids: ids}),
@@ -87,7 +87,7 @@ export const useParentStore = create(
         const ids = children.map(child => child.child_id);
 
         try {
-          const response = await fetch("http://localhost:3000/parents/get_med_notes", {
+          const response = await fetch("http://localhost:3000/medical/get_med_notes", {
             method: "POST",
             headers: { "Content-Type": "application/json"},
             body: JSON.stringify({child_ids: ids}),
