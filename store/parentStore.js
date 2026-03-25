@@ -1,15 +1,137 @@
+//parentStore.js
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware.js';
 
-export const useParentStore = create((set) => ({
-  // The initial state
-  parent: null,
-  children: [],
+export const useParentStore = create(
+  persist(
+    (set, get) => ({
+      parent: null,
+      children: [],
+      absences: [],
+      child_allergies: [],
+      child_med_notes: [],
+      emergency_contacts: [],
 
-  // Action to save user data
-  setParent: (parentData) => set({ parent: parentData }),
+      setParent: (parentData) => set({ parent: parentData }),
 
-  setChildren: (childrenData) => set({ children: childrenData }),
+      fetchChildren: async () => {
+        const { parent } = get();
+        if (!parent) return;
+        
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_parent_children", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ parent_id: parent.parent_id}),
+          });
 
-  // Action to clear user data (Logout)
-  logout: () => set({ parent: null, children: [] }),
-}));
+          const data = await response.json();
+          if (response.ok) {
+            set({ children: data });
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      },
+
+      fetchAbsences: async () => {
+        const { children } = get();
+        if (!children || children.length === 0) return;
+
+        const ids = children.map(child => child.child_id);
+        
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_absences", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ child_ids: ids }),
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            set({ absences: data });
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      },
+
+      fetchAllergies: async () => {
+        const { children } = get();
+        if (!children || children.length === 0) return;
+        
+        const ids = children.map(child => child.child_id);
+
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_allergies", {
+            method: "POST",
+            headers: { "Content-Type": "application/json"},
+            body: JSON.stringify({child_ids: ids}),
+          });
+
+          const data = await response.json();
+          if (response.ok){
+            set({ child_allergies: data });
+          }
+        }
+        catch (error) {
+          console.error(error);
+        }
+      },
+
+      fetchMedNotes: async () => {
+        const { children } = get();
+        if (!children || children.length === 0) return;
+        
+        const ids = children.map(child => child.child_id);
+
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_med_notes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json"},
+            body: JSON.stringify({child_ids: ids}),
+          });
+
+          const data = await response.json();
+          if (response.ok){
+            set({ child_med_notes: data });
+          }
+        }
+        catch (error) {
+          console.error(error);
+        }
+      },
+
+      fetchEmergencyContacts: async () => {
+        const {parent} = get();
+        if (!parent) return;
+
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_emergency_contacts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ parent_id: parent.parent_id }),
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            set({ emergency_contacts: data });
+          } else {
+            console.error("Failed to fetch emergency contacts:", data.message);
+          }
+        } catch (error) {
+          console.error("Error fetching emergency contacts:", error);
+        }
+      },
+
+      logout: () => set({ parent: null, children: [], 
+        absences: [], emergency_contacts: [], child_allergies: [],
+        child_med_notes: [], }),
+    }),
+    {
+      name: 'parent-storage', 
+      storage: createJSONStorage(() => AsyncStorage),
+    }
+  )
+);

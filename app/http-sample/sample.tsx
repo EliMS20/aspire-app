@@ -17,7 +17,6 @@ export default function App() {
       const text = await response.text();
       console.log(text);
     } catch (error) {
-      console.error(error);
     }
   };
 

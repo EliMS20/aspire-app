@@ -1,5 +1,5 @@
 import { Calendar, CheckCircle, Send } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useParentStore } from '../../store/parentStore';
@@ -26,7 +26,34 @@ export default function AttendanceScreen() {
         last_name: string;
         birthdate: string;
       }[];;
+
+
+  const absences = useParentStore((state) => state.absences);  
+  const fetchAbsences = useParentStore((state => state.fetchAbsences));
+
+  useEffect(() =>{
+    fetchAbsences()
+  }, []);
+
+    // Add state for selected child
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(
+    children.length > 0 ? children[0].child_id : null
+  );
+
+  // Get the currently selected child
+  const selectedChild = children.find(c => c.child_id === selectedChildId);
   
+  type Absence = {
+    child_id: number;
+    dates_absent: string;
+    reason: string;
+  };
+
+  const absencesTyped = absences as Absence[];
+
+  const filteredAbsences = selectedChildId
+  ? absencesTyped.filter(a => a.child_id === selectedChildId).slice(0,5)
+  : absencesTyped.slice(0,5);
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-orange-600">
@@ -62,23 +89,51 @@ export default function AttendanceScreen() {
                   {/* Child Selection */}
                   <View>
                     <Text className="text-sm font-medium text-gray-700 mb-2">
-                      Child
+                      Select Child
                     </Text>
-                    <View className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex-row items-center gap-3">
-                      <View className="w-10 h-10 bg-orange-400 rounded-full items-center justify-center">
-                        <Text className="text-white font-semibold">
-                          {children[0].first_name[0]}{children[0].last_name[0]}
-                        </Text>
-                      </View>
-                      <View>
-                        <Text className="font-medium text-gray-900">
-                          {children[0].first_name} {children[0].last_name}
-                        </Text>
-                        <Text className="text-sm text-gray-600">
-                          Information
-                        </Text>
-                      </View>
-                    </View>
+
+                    <ScrollView 
+                      horizontal 
+                      showsHorizontalScrollIndicator={true}
+                      contentContainerStyle={{ 
+                        paddingBottom: 12, // Space for the scrollbar
+                        gap: 12 
+                      }}
+                    >
+                      {children.map(child => (
+                        <TouchableOpacity
+                          key={child.child_id}
+                          onPress={() => setSelectedChildId(child.child_id)}
+                          activeOpacity={0.7}
+                          className={`bg-gray-50 border ${
+                            selectedChildId === child.child_id 
+                              ? 'border-orange-600 bg-orange-50' 
+                              : 'border-gray-200'
+                          } rounded-xl p-3 flex-row items-center w-56`}
+                        >
+                          <View className={`w-10 h-10 ${
+                            selectedChildId === child.child_id ? 'bg-orange-600' : 'bg-orange-400'
+                          } rounded-full items-center justify-center`}>
+                            <Text className="text-white font-semibold">
+                              {child.first_name[0]}{child.last_name[0]}
+                            </Text>
+                          </View>
+                          <View className="ml-3 flex-1">
+                            <Text 
+                              className={`font-medium ${
+                                selectedChildId === child.child_id ? 'text-orange-900' : 'text-gray-900'
+                              }`}
+                              numberOfLines={1}
+                            >
+                              {child.first_name} {child.last_name}
+                            </Text>
+                            <Text className="text-xs text-gray-500">
+                              Click to select
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
                   </View>
 
                   {/* Date Input */}
@@ -134,31 +189,39 @@ export default function AttendanceScreen() {
               )}
             </View>
 
-            {/* Recent Absences 
-              TODO: 
-              absences are currently hardcoded
-              need to store them then send to database
-            */}
-            <View className="mt-6 mb-6">
-              <Text className="text-lg font-semibold text-gray-900 mb-3">
-                Recent Absences
-              </Text>
-              <View className="bg-white rounded-xl shadow-sm">
-                <View className="p-4 border-b border-gray-100">
-                  <View className="flex-row justify-between items-start">
-                    <View>
+          {/* absences */}
+          <View className="mt-6 mb-6">
+            <Text className="text-lg font-semibold text-gray-900 mb-3">
+              Child's Recent Absences
+            </Text>
+
+            {filteredAbsences.length > 0 &&
+              filteredAbsences.map((absence: Absence, index: number) => {
+                const child = children.find(c => c.child_id === absence.child_id);
+                const formattedDate = new Date(absence.dates_absent).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                });
+                const absenceReason = absence.reason ? `${absence.reason}` : 'No reason provided';
+
+                return (
+                  <View
+                    key={index}
+                    className="bg-white rounded-xl shadow-sm mb-4"
+                  >
+                    <View className="p-4">
                       <Text className="font-medium text-gray-900">
-                        Monday, March 3
+                        {formattedDate}
                       </Text>
                       <Text className="text-sm text-gray-600 mt-1">
-                        This is a hardcoded example absence
-                        </Text>
+                        {absenceReason}
+                      </Text>
                     </View>
-                    <Text className="text-xs text-gray-500">3 days ago</Text>
                   </View>
-                </View>
-              </View>
-            </View>
+                );
+              })}
+          </View>
           </View>
         </ScrollView>
       </View>

@@ -1,4 +1,5 @@
-import { Bell, Calendar, Clock } from 'lucide-react-native';
+import { BarChart2, Bell, Calendar, Clock } from 'lucide-react-native';
+import React, { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useParentStore } from '../../store/parentStore';
@@ -33,6 +34,11 @@ export default function HomeScreen() {
     birthdate: string;
   }[];;
 
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(
+    children.length > 0 ? children[0].child_id : null
+  );
+
+  const selectedChild = children.find(c => c.child_id === selectedChildId);
 
   const getEventColor = (type: Event['type']) => {
     switch (type) {
@@ -70,7 +76,7 @@ export default function HomeScreen() {
               <View>
                 <Text className="text-sm text-white/90">Welcome back,</Text>
                 <Text className="text-2xl font-semibold text-white mt-1">
-                  {parent.f_name} {parent.l_name}
+                  {parent.first_name} {parent.last_name}
                 </Text>
               </View>
               <TouchableOpacity className="p-2 bg-blue-700 rounded-full relative">
@@ -79,21 +85,48 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
 
-            {/* Child Card */}
-            <View className="bg-white/10 rounded-xl p-4 border border-white/20">
-              <View className="flex-row items-center gap-4">
-                <View className="w-14 h-14 bg-blue-400 rounded-full items-center justify-center">
-                  <Text className="text-white text-xl font-semibold">
-                    {children[0].first_name[0]}{children[0].last_name[0]}
-                  </Text>
-                </View>
-                <View>
-                  <Text className="font-medium text-white">{children[0].first_name} {children[0].last_name}</Text>
-                  <Text className="text-sm text-white/90">
-                    Birthdate: {new Date(children[0].birthdate).toLocaleDateString()}
-                  </Text>
-                </View>
-              </View>
+            {/* Child Cards Section */}
+            <View className="mb-4"> 
+              <ScrollView 
+                horizontal 
+                showsHorizontalScrollIndicator={true}
+                contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 12, gap: 12 }}
+              >
+                {children.map((child) => {
+                  const isSelected = selectedChildId === child.child_id;
+                  return (
+                    <TouchableOpacity
+                      key={child.child_id}
+                      onPress={() => setSelectedChildId(child.child_id)}
+                      className={`rounded-xl p-3 border flex-row items-center w-60 shadow-sm ${
+                        isSelected 
+                          ? 'bg-white border-white' 
+                          : 'bg-white/10 border-white/20'
+                      }`}
+                    >
+                      <View className={`w-10 h-10 rounded-full items-center justify-center ${
+                        isSelected ? 'bg-blue-600' : 'bg-blue-400'
+                      }`}>
+                        <Text className="text-white text-base font-semibold">
+                          {child.first_name[0]}{child.last_name[0]}
+                        </Text>
+                      </View>
+
+                      <View className="ml-3">
+                        <Text 
+                          className={`font-medium text-sm ${isSelected ? 'text-blue-900' : 'text-white'}`} 
+                          numberOfLines={1}
+                        >
+                          {child.first_name} {child.last_name}
+                        </Text>
+                        <Text className={`text-xs ${isSelected ? 'text-blue-600' : 'text-white/70'}`}>
+                          {new Date(child.birthdate).toLocaleDateString()}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
             </View>
           </View>
           
@@ -118,6 +151,35 @@ export default function HomeScreen() {
               </View>
             </View>
           </View>
+
+
+          {/* Absence Statistics Section */}
+          {selectedChild && (
+            <View className="px-6 mb-6">
+              <View className="flex-row items-center justify-between mb-4">
+                <Text className="text-lg font-semibold text-gray-900">
+                  Absence Statistics
+                </Text>
+                <BarChart2 color="#6b7280" size={20} />
+              </View>
+              
+              <View className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <Text className="text-sm font-medium text-gray-700 mb-3">
+                  {selectedChild.first_name}'s Monthly Absences
+                </Text>
+                
+                <View className="h-32 flex-row items-end justify-between px-2 pt-2 border-b border-l border-gray-200">
+                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', ].map((month) => (
+                    <View key={month} className="items-center flex-1">
+                      {/* Bar Placeholder: h-0 for now */}
+                      <View className="w-4 bg-blue-500/20 rounded-t-sm h-0" /> 
+                      <Text className="text-[10px] text-gray-400 mt-2">{month}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </View>
+          )}  
 
           {/* Upcoming Events */}
           <View className="px-6 pb-6">
