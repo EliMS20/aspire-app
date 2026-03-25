@@ -9,12 +9,12 @@ router.get('/get_events', async (req, res) => {
             SELECT 
                 e.event_id, 
                 e.event_info, 
-                e.event_date, 
+                e.event_date, -- Contains the specific date and start time
                 emp.first_name AS manager_first, 
                 emp.last_name AS manager_last
             FROM events e
             LEFT JOIN employee emp ON e.manager_id = emp.employee_id
-            WHERE e.event_date >= CURDATE()
+            WHERE e.event_date >= NOW() -- Filters out events that have already started
             ORDER BY e.event_date ASC;
         `);
 

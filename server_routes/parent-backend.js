@@ -110,4 +110,32 @@ router.post('/upload_absence', async (req, res) => {
     }
 });
 
+router.post('/get_children_monthly_absences', async (req, res) => {
+    const { child_ids } = req.body;
+    const currentYear = new Date().getFullYear();
+
+    if (!child_ids || !Array.isArray(child_ids)) {
+        return res.status(400).json({ message: "Invalid child_ids" });
+    }
+
+    try {
+        const [rows] = await pool.query(`
+            SELECT 
+                child_id,
+                MONTH(dates_absent) AS month_number,
+                COUNT(*) AS count
+            FROM attendance_record
+            WHERE child_id IN (?) AND YEAR(dates_absent) = ?
+            GROUP BY child_id, MONTH(dates_absent)
+            ORDER BY month_number ASC;
+        `, [child_ids, currentYear]);
+        
+        console.log(rows);
+        res.status(200).json(rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ message: "Server error" });
+    }
+});
+
 module.exports = router;

@@ -1,5 +1,6 @@
+import { useEventsStore } from '@/store/eventsStore';
 import { router } from 'expo-router';
-import { LogOut, Mail, MapPin, Phone, Settings, Users } from 'lucide-react-native';
+import { LogOut, Mail, MapPin, Phone, Users } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,10 +29,13 @@ export default function ProfileScreen() {
     fetchEmergencyContacts();
   }, []);
 
-
+  const logoutParentStore = useParentStore((state) => state.logout);
+  const logoutEventsStore = useEventsStore((state) => state.logout);
   const handleLogout = async () => {
     try{
       await auth.signOut();
+      logoutParentStore();
+      logoutEventsStore();
       router.replace("/");
     }
     catch (error: any){
@@ -47,9 +51,6 @@ export default function ProfileScreen() {
           <View className="bg-purple-600 px-6 pt-6 pb-12">
             <View className="flex-row justify-between items-start mb-6">
               <Text className="text-2xl font-semibold text-white">Profile</Text>
-              <TouchableOpacity className="p-2 bg-purple-700 rounded-lg">
-                <Settings color="#ffffff" size={20} />
-              </TouchableOpacity>
             </View>
 
             {/* Parent Card */}
