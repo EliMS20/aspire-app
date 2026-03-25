@@ -1,38 +1,26 @@
 import { BarChart2, Bell, Calendar, Clock } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEventsStore } from '../../store/eventsStore';
 import { useParentStore } from '../../store/parentStore';
 
 interface Event {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  description: string;
-  type: 'event' | 'holiday' | 'activity';
+  event_id: number;
+  event_info: string;
+  event_date: string;
+  manager_first: string;
+  manager_last: string;
 }
 
-const upcomingEvents: Event[] = [
-  {
-    id: '1',
-    title: 'Hardcoded event',
-    date: '2026-03-12',
-    time: '2:00 PM',
-    description: "Add basic info here",
-    type: 'event',
-  },
-];
-
 export default function HomeScreen() {
-
   const parent = useParentStore((state) => state.parent);
-  const children =  useParentStore((state) => state.children) as {
+  const children = useParentStore((state) => state.children) as {
     child_id: number;
     first_name: string;
     last_name: string;
     birthdate: string;
-  }[];;
+  }[];
 
   const [selectedChildId, setSelectedChildId] = useState<number | null>(
     children.length > 0 ? children[0].child_id : null
@@ -40,31 +28,12 @@ export default function HomeScreen() {
 
   const selectedChild = children.find(c => c.child_id === selectedChildId);
 
-  const getEventColor = (type: Event['type']) => {
-    switch (type) {
-      case 'event':
-        return 'bg-blue-100 border-blue-200';
-      case 'holiday':
-        return 'bg-red-100 border-red-200';
-      case 'activity':
-        return 'bg-green-100 border-green-200';
-      default:
-        return 'bg-gray-100 border-gray-200';
-    }
-  };
-
-  const getEventTextColor = (type: Event['type']) => {
-    switch (type) {
-      case 'event':
-        return 'text-blue-800';
-      case 'holiday':
-        return 'text-red-800';
-      case 'activity':
-        return 'text-green-800';
-      default:
-        return 'text-gray-800';
-    }
-  };
+  // events store
+  const events = useEventsStore((state) => state.events);
+  const fetchEvents = useEventsStore((state) => state.fetchEvents);
+  useEffect(() => {
+    fetchEvents();
+  }, []);
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-blue-600">
@@ -85,7 +54,6 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
 
-            {/* Child Cards Section */}
             <View className="mb-4"> 
               <ScrollView 
                 horizontal 
@@ -169,9 +137,8 @@ export default function HomeScreen() {
                 </Text>
                 
                 <View className="h-32 flex-row items-end justify-between px-2 pt-2 border-b border-l border-gray-200">
-                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', ].map((month) => (
+                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((month) => (
                     <View key={month} className="items-center flex-1">
-                      {/* Bar Placeholder: h-0 for now */}
                       <View className="w-4 bg-blue-500/20 rounded-t-sm h-0" /> 
                       <Text className="text-[10px] text-gray-400 mt-2">{month}</Text>
                     </View>
@@ -179,7 +146,7 @@ export default function HomeScreen() {
                 </View>
               </View>
             </View>
-          )}  
+          )}
 
           {/* Upcoming Events */}
           <View className="px-6 pb-6">
@@ -191,43 +158,46 @@ export default function HomeScreen() {
             </View>
 
             <View className="gap-3">
-              {upcomingEvents.map((event) => (
-                <View
-                  key={event.id}
-                  className={`bg-white rounded-xl p-4 shadow-sm border ${getEventColor(
-                    event.type
-                  )}`}
-                >
-                  <View className="flex-row gap-3">
-                    <View className="flex-shrink-0 items-center">
-                      <View className="w-12 h-12 rounded-lg bg-white/80 items-center justify-center">
-                        <Text className="text-xs font-medium text-gray-600">
-                          {new Date(event.date).toLocaleDateString('en-US', {
-                            month: 'short',
-                          })}
+              {events.map((event: Event) => {
+                const eventDate = new Date(event.event_date);
+                const eventTime = eventDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                return (
+                  <View
+                    key={event.event_id}
+                    className="bg-white rounded-xl p-4 shadow-sm border bg-blue-100 border-blue-200"
+                  >
+                    <View className="flex-row gap-3">
+                      <View className="flex-shrink-0 items-center">
+                        <View className="w-12 h-12 rounded-lg bg-white/80 items-center justify-center">
+                          <Text className="text-xs font-medium text-gray-600">
+                            {eventDate.toLocaleDateString('en-US', { month: 'short' })}
+                          </Text>
+                          <Text className="text-lg font-semibold text-gray-900">
+                            {eventDate.getDate()}
+                          </Text>
+                        </View>
+                      </View>
+                      <View className="flex-1">
+                        <Text className="font-semibold text-blue-800">
+                          {event.event_info}
                         </Text>
-                        <Text className="text-lg font-semibold text-gray-900">
-                          {new Date(event.date).getDate()}
+                        <View className="flex-row items-center gap-1 mt-1">
+                          <Clock color="#4b5563" size={14} />
+                          <Text className="text-sm text-gray-600">
+                            {eventTime}
+                          </Text>
+                        </View>
+                        <Text className="text-sm text-gray-700 mt-2">
+                          Managed by {event.manager_first && event.manager_last
+                            ? `${event.manager_first} ${event.manager_last}`
+                            : 'Unknown'}
                         </Text>
                       </View>
-                    </View>
-                    <View className="flex-1">
-                      <Text className={`font-semibold ${getEventTextColor(event.type)}`}>
-                        {event.title}
-                      </Text>
-                      <View className="flex-row items-center gap-1 mt-1">
-                        <Clock color="#4b5563" size={14} />
-                        <Text className="text-sm text-gray-600">
-                          {event.time}
-                        </Text>
-                      </View>
-                      <Text className="text-sm text-gray-700 mt-2">
-                        {event.description}
-                      </Text>
                     </View>
                   </View>
-                </View>
-              ))}
+                );
+              })}
             </View>
           </View>
         </ScrollView>
