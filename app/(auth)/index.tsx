@@ -1,7 +1,7 @@
 import { Link, useRouter } from 'expo-router';
 import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
-import { Alert, Button, TextInput, View } from "react-native";
+import { Button, TextInput, View } from "react-native";
 import { auth } from "../../firebase";
 import { useParentStore } from '../../store/parentStore';
 
@@ -13,14 +13,11 @@ export default function Index() {
 
     const router = useRouter();
     const setParent = useParentStore((state) => state.setParent);
-    const setChildren = useParentStore((state)=> state.setChildren)
+    const fetchChildren = useParentStore((state)=> state.fetchChildren);
 
     const handleLogin = async () => {
-
-      console.log("login button pressed");
       try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      console.log("firebase signin success");
 
       // send email to backend and determine user's type
       const response = await fetch("http://localhost:3000/check_user_type", {
@@ -30,34 +27,29 @@ export default function Index() {
         },
         body: JSON.stringify({email: userCredential.user.email}),
       });
-      console.log("sent post request");
-      
+            
       const data = await response.json();
 
       if (response.ok){
         if (data.role === 'parent'){
-
-          setParent({
-              email: data.user.email,
-              role: data.role,
-              f_name: data.user.first_name,
-              l_name: data.user.last_name,
-              phone_number: data.user.phone_number,
-              parent_id: data.user.parent_id,
-              address: data.user.home_address
-          });
-
-          setChildren(data.children);
-
+          setParent(data.user);
+          fetchChildren();
           router.replace("/parent-home");
         }
+
+        else if (data.role === 'employee'){
+        }
+
+        else if (data.role === 'manager'){
+        }
+
       }
       else{
-        Alert.alert("login error", data.message);
+        window.alert(`login error ${data.message}`);
       }
 
       } catch (error: any) {
-      Alert.alert("error", error.message);
+        window.alert(`error ${error.message}`);
       }
     };
 

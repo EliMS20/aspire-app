@@ -14,7 +14,26 @@ export const useParentStore = create(
       emergency_contacts: [],
 
       setParent: (parentData) => set({ parent: parentData }),
-      setChildren: (childrenData) => set({ children: childrenData }),
+
+      fetchChildren: async () => {
+        const { parent } = get();
+        if (!parent) return;
+        
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_parent_children", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ parent_id: parent.parent_id}),
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            set({ children: data });
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      },
 
       fetchAbsences: async () => {
         const { children } = get();

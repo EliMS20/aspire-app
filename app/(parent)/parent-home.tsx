@@ -76,7 +76,7 @@ export default function HomeScreen() {
               <View>
                 <Text className="text-sm text-white/90">Welcome back,</Text>
                 <Text className="text-2xl font-semibold text-white mt-1">
-                  {parent.f_name} {parent.l_name}
+                  {parent.first_name} {parent.last_name}
                 </Text>
               </View>
               <TouchableOpacity className="p-2 bg-blue-700 rounded-full relative">

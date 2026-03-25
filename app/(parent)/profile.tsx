@@ -57,11 +57,11 @@ export default function ProfileScreen() {
             <View className="bg-white/10 rounded-xl p-4 border border-white/20">
               <View className="flex-row items-center gap-4">
                 <View className="w-16 h-16 bg-purple-400 rounded-full items-center justify-center">
-                  <Text className="text-white text-2xl font-semibold">{parent.f_name[0]}{parent.l_name[0]}</Text>
+                  <Text className="text-white text-2xl font-semibold">{parent.first_name[0]}{parent.last_name[0]}</Text>
                 </View>
                 <View>
                   <Text className="text-lg font-semibold text-white">
-                    {parent.f_name} {parent.l_name}
+                    {parent.first_name} {parent.last_name}
                   </Text>
                   <Text className="text-sm text-white/90">Parent Account</Text>
                 </View>

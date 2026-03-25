@@ -4,6 +4,31 @@ const pool = require('./db');
 
 const router = express.Router();
 
+router.post('/get_parent_children', async (req, res) => {
+    const { parent_id } = req.body;
+
+    // Validate input
+    if (!parent_id) {
+        return res.status(400).json({ message: "parent_id is required" });
+    }
+
+    try {
+        // email is found and user is a parent
+        const [children] = await pool.query(`
+        SELECT child.*
+        FROM manages_info
+        JOIN child ON manages_info.child_id = child.child_id
+        WHERE manages_info.parent_id = ?
+        `, [parent_id]);
+        res.status(200).json(children);
+        console.log(children);    
+
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ message: "Server error" });
+    }
+});
+
 router.post('/get_absences', async (req, res) => {
     const { child_ids } = req.body;
     
