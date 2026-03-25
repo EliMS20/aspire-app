@@ -1,4 +1,4 @@
-import { BarChart2, Bell, Calendar, Clock } from 'lucide-react-native';
+import { BarChart2, Calendar, Clock } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -48,10 +48,6 @@ export default function HomeScreen() {
                   {parent.first_name} {parent.last_name}
                 </Text>
               </View>
-              <TouchableOpacity className="p-2 bg-blue-700 rounded-full relative">
-                <Bell color="#ffffff" size={24} />
-                <View className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-              </TouchableOpacity>
             </View>
 
             <View className="mb-4"> 
@@ -111,9 +107,11 @@ export default function HomeScreen() {
                 </View>
                 <View className="w-px bg-gray-200" />
                 <View className="flex-1 items-center">
-                  <Text className="text-2xl font-semibold text-green-600"> _</Text>
+                  <Text className="text-2xl font-semibold text-green-600">
+                    {events.length}
+                  </Text>
                   <Text className="text-xs text-gray-600 mt-1">
-                    Events This Month
+                    Total Future Events
                   </Text>
                 </View>
               </View>
