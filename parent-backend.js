@@ -21,8 +21,6 @@ router.post('/get_parent_children', async (req, res) => {
         WHERE manages_info.parent_id = ?
         `, [parent_id]);
         res.status(200).json(children);
-        console.log(children);    
-
     } catch (e) {
         console.error(e);
         res.status(500).json({ message: "Server error" });
@@ -44,7 +42,6 @@ router.post('/get_absences', async (req, res) => {
             ORDER BY dates_absent DESC;`, [child_ids]);
 
         res.status(200).json(rows);
-        console.log(rows);
     }
     catch (e) {
         res.status(500).json({ message: 'server error' });
@@ -67,7 +64,6 @@ router.post('/get_allergies', async (req, res) => {
             WHERE child_id IN (?);`, [child_ids]);
 
         res.status(200).json(rows);
-        console.log(rows);
     }
 
     catch (e){
@@ -93,7 +89,6 @@ router.post('/get_med_notes', async (req, res) => {
             WHERE child_id IN (?);`, [child_ids]);
 
         res.status(200).json(rows);
-        console.log(rows);
     }
 
     catch (e){
@@ -301,7 +296,6 @@ router.post('/get_emergency_contacts', async (req, res) => {
         }
 
         res.status(200).json(rows);
-        console.log(rows);
     } catch (e) {
         console.error(e);
         res.status(500).json({ message: "Server error" });

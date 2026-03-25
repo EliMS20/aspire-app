@@ -33,7 +33,6 @@ export default function AttendanceScreen() {
 
   useEffect(() =>{
     fetchAbsences()
-    console.log(absences);
   }, []);
 
     // Add state for selected child

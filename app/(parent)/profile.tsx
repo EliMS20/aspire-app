@@ -26,7 +26,6 @@ export default function ProfileScreen() {
 
   useEffect(() => {
     fetchEmergencyContacts();
-    console.log(emergencyContacts);
   }, []);
 
 

@@ -12,29 +12,8 @@ app.use(express.json());
 // import modular routes here
 const parentRoutes = require('./parent-backend');
 
-app.get('/', async (req, res) => {
-  res.send('Hello World!')
-});
-
-// sample query 
-app.get('/test_query', async (req,res) =>{
-    try {
-
-        // change table name
-        const [rows] = await pool.query('SELECT * from parent');
-        res.status(200).json(rows);
-        console.log(rows);
-    }
-    catch (e){
-        console.error(e);
-        res.status(500).json({message: 'server error'});
-    }
-});
-
-
 // login button pressed
 app.post('/check_user_type', async (req, res) =>{
-    console.log("received post request");
     const { email } = req.body;
     if (!email) return res.status(400).json({ message: 'Email is missing' });
     try {
@@ -73,6 +52,6 @@ app.use('/parents', parentRoutes);
 
 
 app.listen(port, '0.0.0.0', () => {
-  console.log(`Example app listening on port ${port}`)
+  console.log(`Listening on port ${port}`)
 });
 
