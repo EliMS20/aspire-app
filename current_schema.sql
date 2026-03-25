@@ -139,9 +139,9 @@ CREATE TABLE route
 CREATE TABLE events
 (
   event_id INT AUTO_INCREMENT,
-  manager_id INT, -- The manager who posted the event
-  event_info VARCHAR(1000), -- Increased size for event descriptions
-  event_date DATE NOT NULL,
+  manager_id INT,
+  event_info VARCHAR(1000),
+  event_date DATETIME NOT NULL, -- e.g. date + the time on the day of event
   PRIMARY KEY (event_id),
   FOREIGN KEY (manager_id) REFERENCES manager(employee_id) ON DELETE SET NULL
 );
@@ -268,12 +268,13 @@ INSERT INTO route (license_plate, employee_id, start_address, end_address) VALUE
 ('MNO321', 4, '321 Maple Ave', 'Daycare Center'),
 ('QRS654', 5, '654 Cedar Rd', 'Daycare Center');
 
+-- Updating the sample data with specific event times
 INSERT INTO events (manager_id, event_info, event_date) VALUES
-(1, 'Spring Carnival: Join us for face painting, a bouncy castle, and healthy snacks in the back playground. Parents are welcome!', '2026-04-15'),
-(2, 'Professional Development Day: The center will be CLOSED for staff training. We apologize for the inconvenience.', '2026-05-01'),
-(1, 'Picture Day: A professional photographer will be on-site. Please ensure children arrive in their preferred outfits by 9:00 AM.', '2026-05-12'),
-(3, 'Community Garden Planting: Children will be learning about biology by planting sunflowers and tomatoes in our new raised beds.', '2026-05-20'),
-(4, 'Summer Kick-off BBQ: We are hosting a small lunch party for all families. Please RSVP via email by June 1st.', '2026-06-05');
+(1, 'Spring Carnival: Join us for face painting, a bouncy castle, and healthy snacks in the back playground. Parents are welcome!', '2026-04-15 10:00:00'),
+(2, 'Professional Development Day: The center will be CLOSED for staff training. We apologize for the inconvenience.', '2026-05-01 08:00:00'),
+(1, 'Picture Day: A professional photographer will be on-site. Please ensure children arrive in their preferred outfits by 9:00 AM.', '2026-05-12 09:00:00'),
+(3, 'Community Garden Planting: Children will be learning about biology by planting sunflowers and tomatoes in our new raised beds.', '2026-05-20 11:00:00'),
+(4, 'Summer Kick-off BBQ: We are hosting a small lunch party for all families. Please RSVP via email by June 1st.', '2026-06-05 12:30:00');
 
 
 -- schema modifications
