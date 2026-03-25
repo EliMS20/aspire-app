@@ -199,13 +199,12 @@ export default function AttendanceScreen() {
             {filteredAbsences.length > 0 &&
               filteredAbsences.map((absence: Absence, index: number) => {
                 const child = children.find(c => c.child_id === absence.child_id);
-                const childName = child ? `${child.first_name} ${child.last_name}` : 'Unknown Child';
-
                 const formattedDate = new Date(absence.dates_absent).toLocaleDateString('en-US', {
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric',
                 });
+                const absenceReason = absence.reason ? `${absence.reason}` : 'No reason provided';
 
                 return (
                   <View
@@ -217,10 +216,7 @@ export default function AttendanceScreen() {
                         {formattedDate}
                       </Text>
                       <Text className="text-sm text-gray-600 mt-1">
-                        {childName}
-                      </Text>
-                      <Text className="text-sm text-gray-600 mt-1">
-                        {absence.reason}
+                        {absenceReason}
                       </Text>
                     </View>
                   </View>
