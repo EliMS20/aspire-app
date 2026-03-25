@@ -1,4 +1,4 @@
-CREATE SCHEMA 'cmpt354';
+CREATE SCHEMA `cmpt354`;
 
 USE cmpt354;
 
@@ -18,7 +18,18 @@ CREATE TABLE parent
  last_name VARCHAR(255) NOT NULL,
  email VARCHAR(255) NOT NULL,
  phone_number VARCHAR(255) NOT NULL,
+ home_address VARCHAR(255) NOT NULL,
  PRIMARY KEY(parent_id)
+);
+
+CREATE TABLE emergency_contacts
+( parent_id INT,
+  first_name VARCHAR(255) NOT NULL,
+  last_name VARCHAR(255) NOT NULL,
+  contact_phone VARCHAR(255) NOT NULL,
+  relationship VARCHAR(255),
+  PRIMARY KEY (parent_id, first_name, last_name, contact_phone),
+  FOREIGN KEY (parent_id) REFERENCES parent(parent_id) ON DELETE CASCADE
 );
 
 CREATE TABLE employee
@@ -33,7 +44,7 @@ CREATE TABLE employee
 CREATE TABLE manager
 ( employee_id INT,
  PRIMARY KEY (employee_id),
- FOREIGN KEY (employee_id) REFERENCES employee(employee_id)
+ FOREIGN KEY (employee_id) REFERENCES employee(employee_id) ON DELETE CASCADE
 );
 
 CREATE TABLE vehicle
@@ -45,20 +56,21 @@ CREATE TABLE allergies
 ( child_id INT,
  allergy VARCHAR(255),
  PRIMARY KEY (child_id, allergy),
- FOREIGN KEY (child_id) references child(child_id)
+ FOREIGN KEY (child_id) references child(child_id) ON DELETE CASCADE
 );
+
 CREATE TABLE medical_notes
 ( child_id INT,
  medical_note VARCHAR(255),
  PRIMARY KEY (child_id, medical_note),
- FOREIGN KEY (child_id) REFERENCES child(child_id)
+ FOREIGN KEY (child_id) REFERENCES child(child_id) ON DELETE CASCADE
 );
 
 CREATE TABLE attendance_record
 ( child_id INT,
  dates_absent DATE,
  PRIMARY KEY (child_id, dates_absent),
- FOREIGN KEY (child_id) REFERENCES child(child_id)
+ FOREIGN KEY (child_id) REFERENCES child(child_id) ON DELETE CASCADE
 );
 
 CREATE TABLE belongs_to
@@ -66,6 +78,7 @@ CREATE TABLE belongs_to
  dates_absent DATE,
  PRIMARY KEY (child_id, dates_absent),
  FOREIGN KEY (child_id, dates_absent) REFERENCES attendance_record(child_id, dates_absent)
+    ON DELETE CASCADE
 );
 
 CREATE TABLE manages_info
@@ -74,8 +87,8 @@ CREATE TABLE manages_info
  edit_date DATE,
  edit_timestamp DATETIME,
  PRIMARY KEY (child_id, parent_id, edit_date, edit_timestamp),
- FOREIGN KEY (child_id) REFERENCES child(child_id),
- FOREIGN KEY (parent_id) REFERENCES parent(parent_id)
+ FOREIGN KEY (child_id) REFERENCES child(child_id) ON DELETE CASCADE,
+ FOREIGN KEY (parent_id) REFERENCES parent(parent_id) ON DELETE CASCADE
 );
 
 CREATE TABLE notifies_attendance
@@ -84,32 +97,32 @@ CREATE TABLE notifies_attendance
  notify_date DATE,
  notify_time TIME,
  PRIMARY KEY (parent_id, employee_id, notify_date, notify_time),
- FOREIGN KEY (parent_id) REFERENCES parent(parent_id),
- FOREIGN KEY (employee_id) REFERENCES employee(employee_id)
+ FOREIGN KEY (parent_id) REFERENCES parent(parent_id) ON DELETE CASCADE,
+ FOREIGN KEY (employee_id) REFERENCES employee(employee_id) ON DELETE CASCADE
 );
   
 CREATE TABLE takes_care_of
 ( child_id INT,
  employee_id INT,
  PRIMARY KEY (child_id, employee_id),
- FOREIGN KEY (child_id) REFERENCES child(child_id),
- FOREIGN KEY (employee_id) REFERENCES employee(employee_id)
+ FOREIGN KEY (child_id) REFERENCES child(child_id) ON DELETE CASCADE,
+ FOREIGN KEY (employee_id) REFERENCES employee(employee_id) ON DELETE CASCADE
 );
 
 CREATE TABLE picks_up
 ( child_id INT,
  license_plate VARCHAR(255),
  PRIMARY KEY (child_id, license_plate),
- FOREIGN KEY (child_id) REFERENCES child(child_id),
- FOREIGN KEY (license_plate) REFERENCES vehicle(license_plate)
+ FOREIGN KEY (child_id) REFERENCES child(child_id) ON DELETE CASCADE,
+ FOREIGN KEY (license_plate) REFERENCES vehicle(license_plate) ON DELETE CASCADE
 );
 
 CREATE TABLE assigns_route
 ( license_plate VARCHAR(255),
  employee_id INT,
  PRIMARY KEY (license_plate, employee_id),
- FOREIGN KEY (license_plate) REFERENCES vehicle(license_plate),
- FOREIGN KEY (employee_id) REFERENCES employee(employee_id)
+ FOREIGN KEY (license_plate) REFERENCES vehicle(license_plate) ON DELETE CASCADE,
+ FOREIGN KEY (employee_id) REFERENCES employee(employee_id) ON DELETE CASCADE
 );
 
 CREATE TABLE route
@@ -118,8 +131,8 @@ CREATE TABLE route
  start_address VARCHAR(255) NOT NULL,
  end_address VARCHAR(255) NOT NULL,
  PRIMARY KEY (license_plate, employee_id),
- FOREIGN KEY (license_plate) REFERENCES vehicle(license_plate),
- FOREIGN KEY (employee_id) REFERENCES employee(employee_id)
+ FOREIGN KEY (license_plate) REFERENCES vehicle(license_plate) ON DELETE CASCADE,
+ FOREIGN KEY (employee_id) REFERENCES employee(employee_id) ON DELETE CASCADE
 );
 
 
@@ -129,14 +142,25 @@ INSERT INTO child (child_id, first_name, last_name, birthdate) VALUES
 (2, 'Emma', 'Johnson', '2020-07-22'),
 (3, 'Noah', 'Brown', '2018-11-03'),
 (4, 'Olivia', 'Davis', '2019-01-14'),
-(5, 'Lucas', 'Wilson', '2021-03-09');
+(5, 'Lucas', 'Wilson', '2021-03-09'),
+(6, 'James', 'Smith', '2020-05-01'),
+(7, 'Sarah', 'Smith', '2022-03-01'),
+(8, 'Janice', 'Smith', '2021-08-01');
 
-INSERT INTO parent (parent_id, first_name, last_name, email, phone_number) VALUES
-(1, 'Alice', 'Smith', 'alice@example.com', '6041111111'),
-(2, 'Brian', 'Johnson', 'brian@example.com', '6042222222'),
-(3, 'Carla', 'Brown', 'carla@example.com', '6043333333'),
-(4, 'Daniel', 'Davis', 'daniel@example.com', '6044444444'),
-(5, 'Eva', 'Wilson', 'eva@example.com', '6045555555');
+INSERT INTO parent (parent_id, first_name, last_name, email, phone_number, home_address) VALUES
+(1, 'Alice', 'Smith', 'alice@example.com', '6041111111', '123 Main St, Vancouver'),
+(2, 'Brian', 'Johnson', 'brian@example.com', '6042222222', '456 Oak Ave, Burnaby'),
+(3, 'Carla', 'Brown', 'carla@example.com', '6043333333', '789 Pine Rd, Richmond'),
+(4, 'Daniel', 'Davis', 'daniel@example.com', '6044444444', '321 Maple St, Surrey'),
+(5, 'Eva', 'Wilson', 'eva@example.com', '6045555555', '654 Cedar Ln, Coquitlam');
+
+INSERT INTO `emergency_contacts` (parent_id, first_name, last_name, contact_phone, relationship) VALUES
+(1, 'George', 'Smith', '604-999-0001', 'Grandfather'),
+(1, 'Martha', 'Smith', '604-999-0002', 'Grandmother'),
+(2, 'Robert', 'Johnson', '778-111-2222', 'Uncle'),
+(3, 'Susan', 'Brown', '604-333-4444', 'Family Friend'),
+(4, 'Kevin', 'Davis', '604-555-6666', 'Neighbor'),
+(5, 'Linda', 'Wilson', '778-888-9999', 'Aunt');
 
 INSERT INTO employee (employee_id, first_name, last_name, email, phone_number) VALUES
 (1, 'Sarah', 'Taylor', 'sarah@daycare.com', '6046661111'),
@@ -144,6 +168,7 @@ INSERT INTO employee (employee_id, first_name, last_name, email, phone_number) V
 (3, 'Maya', 'Thomas', 'maya@daycare.com', '6046663333'),
 (4, 'Kevin', 'Moore', 'kevin@daycare.com', '6046664444'),
 (5, 'Linda', 'Martin', 'linda@daycare.com', '6046665555');
+
 INSERT INTO manager (employee_id) VALUES
 (1),
 (2),
@@ -177,21 +202,26 @@ INSERT INTO attendance_record (child_id, dates_absent) VALUES
 (2, '2026-03-02'),
 (3, '2026-03-03'),
 (4, '2026-03-04'),
-(5, '2026-03-05');
+(5, '2026-03-05'),
+(6, '2026-04-10');
 
 INSERT INTO belongs_to (child_id, dates_absent) VALUES
 (1, '2026-03-01'),
 (2, '2026-03-02'),
 (3, '2026-03-03'),
 (4, '2026-03-04'),
-(5, '2026-03-05');
+(5, '2026-03-05'),
+(6, '2026-04-10');
 
 INSERT INTO manages_info (child_id, parent_id, edit_date, edit_timestamp) VALUES
 (1, 1, '2026-03-01', '2026-03-01 09:00:00'),
 (2, 2, '2026-03-02', '2026-03-02 10:00:00'),
 (3, 3, '2026-03-03', '2026-03-03 11:00:00'),
 (4, 4, '2026-03-04', '2026-03-04 12:00:00'),
-(5, 5, '2026-03-05', '2026-03-05 13:00:00');
+(5, 5, '2026-03-05', '2026-03-05 13:00:00'),
+(6, 1, '2026-04-10', '2026-04-10 13:00:00'),
+(7, 1, '2026-04-10', '2026-04-10 13:00:00'),
+(8, 1, '2026-04-10', '2026-04-10 13:00:00');
 
 INSERT INTO notifies_attendance (parent_id, employee_id, notify_date, notify_time) VALUES
 (1, 1, '2026-03-01', '08:30:00'),
