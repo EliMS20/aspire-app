@@ -4,29 +4,16 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useParentStore } from '../../store/parentStore';
 
+
 export default function AttendanceScreen() {
-  const [selectedDate, setSelectedDate] = useState('');
-  const [reason, setReason] = useState('');
-  const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = () => {
-    if (!selectedDate) return;
-    
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setSelectedDate('');
-      setReason('');
-    }, 3000);
-  };
-
+  // persistent data
   const children =  useParentStore((state) => state.children) as {
-        child_id: number;
-        first_name: string;
-        last_name: string;
-        birthdate: string;
-      }[];;
-
+      child_id: number;
+      first_name: string;
+      last_name: string;
+      birthdate: string;
+    }[];;
 
   const absences = useParentStore((state) => state.absences);  
   const fetchAbsences = useParentStore((state => state.fetchAbsences));
@@ -35,13 +22,12 @@ export default function AttendanceScreen() {
     fetchAbsences()
   }, []);
 
-    // Add state for selected child
+  // Add state for selected child
   const [selectedChildId, setSelectedChildId] = useState<number | null>(
     children.length > 0 ? children[0].child_id : null
   );
 
   // Get the currently selected child
-  const selectedChild = children.find(c => c.child_id === selectedChildId);
   
   type Absence = {
     child_id: number;
@@ -54,6 +40,54 @@ export default function AttendanceScreen() {
   const filteredAbsences = selectedChildId
   ? absencesTyped.filter(a => a.child_id === selectedChildId).slice(0,5)
   : absencesTyped.slice(0,5);
+
+  // send absence report
+  const [selectedDate, setSelectedDate] = useState('');
+  const [reason, setReason] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = async () => {
+
+    if (!selectedChildId) {
+      window.alert("Please select a child before submitting");
+      return;
+    }
+
+    if (!selectedDate) return;
+    
+    try {
+      const response = await fetch("http://localhost:3000/parents/upload_absence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          child_id: selectedChildId,
+          date_absent: selectedDate,
+          reason: reason,
+        }),
+      });
+
+      if (response.ok){
+        setSubmitted(true);
+        setTimeout(() => {
+          setSubmitted(false);
+          setSelectedDate('');
+          setReason('');
+        }, 3000);
+        await fetchAbsences();
+      }
+      else{
+        const data = await response.json();
+        window.alert(data.message);
+      }
+    }
+    
+    catch(e: any){
+      console.error(e); // for devs
+      window.alert("Unexpected error: " + e.message); // visible to user
+      setSubmitted(false);
+    }
+
+  };
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-orange-600">
@@ -141,16 +175,19 @@ export default function AttendanceScreen() {
                     <Text className="text-sm font-medium text-gray-700 mb-2">
                       Absence Date
                     </Text>
+
                     <View className="relative">
+                      {/* Calendar icon on the left */}
                       <View className="absolute left-3 top-3.5 z-10">
                         <Calendar color="#9ca3af" size={20} />
                       </View>
-                      <TextInput
-                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900"
-                        placeholder="MM/DD/YYYY"
-                        placeholderTextColor="#9ca3af"
+
+                      {/* Web-only date input */}
+                      <input
+                        type="date"
                         value={selectedDate}
-                        onChangeText={setSelectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900"
                       />
                     </View>
                   </View>
@@ -160,6 +197,7 @@ export default function AttendanceScreen() {
                     <Text className="text-sm font-medium text-gray-700 mb-2">
                       Reason (Optional)
                     </Text>
+
                     <TextInput
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900"
                       placeholder="e.g., Sick, Family vacation, Doctor's appointment..."
@@ -169,7 +207,12 @@ export default function AttendanceScreen() {
                       multiline
                       numberOfLines={4}
                       textAlignVertical="top"
+                      maxLength={255}
                     />
+
+                    <Text className="text-xs text-gray-500 mt-1 text-right">
+                      {reason.length}/255
+                    </Text>
                   </View>
 
                   {/* Submit Button */}

@@ -136,6 +136,15 @@ CREATE TABLE route
  FOREIGN KEY (employee_id) REFERENCES employee(employee_id) ON DELETE CASCADE
 );
 
+CREATE TABLE events
+(
+  event_id INT AUTO_INCREMENT,
+  manager_id INT, -- The manager who posted the event
+  event_info VARCHAR(1000), -- Increased size for event descriptions
+  event_date DATE NOT NULL,
+  PRIMARY KEY (event_id),
+  FOREIGN KEY (manager_id) REFERENCES manager(employee_id) ON DELETE SET NULL
+);
 
 -- sample data
 INSERT INTO child (child_id, first_name, last_name, birthdate) VALUES
@@ -258,6 +267,13 @@ INSERT INTO route (license_plate, employee_id, start_address, end_address) VALUE
 ('JKL456', 3, '789 Pine St', 'Daycare Center'),
 ('MNO321', 4, '321 Maple Ave', 'Daycare Center'),
 ('QRS654', 5, '654 Cedar Rd', 'Daycare Center');
+
+INSERT INTO events (manager_id, event_info, event_date) VALUES
+(1, 'Spring Carnival: Join us for face painting, a bouncy castle, and healthy snacks in the back playground. Parents are welcome!', '2026-04-15'),
+(2, 'Professional Development Day: The center will be CLOSED for staff training. We apologize for the inconvenience.', '2026-05-01'),
+(1, 'Picture Day: A professional photographer will be on-site. Please ensure children arrive in their preferred outfits by 9:00 AM.', '2026-05-12'),
+(3, 'Community Garden Planting: Children will be learning about biology by planting sunflowers and tomatoes in our new raised beds.', '2026-05-20'),
+(4, 'Summer Kick-off BBQ: We are hosting a small lunch party for all families. Please RSVP via email by June 1st.', '2026-06-05');
 
 
 -- schema modifications

@@ -20,7 +20,7 @@ export default function Index() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
       // send email to backend and determine user's type
-      const response = await fetch("http://localhost:3000/check_user_type", {
+      const response = await fetch("http://localhost:3000/auth/check_user_type", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

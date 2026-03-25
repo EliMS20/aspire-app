@@ -42,7 +42,7 @@ export default function ParentChildren() {
     if (!newAllergy.trim()) return;
 
     try {
-      const response = await fetch('http://localhost:3000/parents/add_allergy', {
+      const response = await fetch('http://localhost:3000/medical/add_allergy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ child_id, allergy: newAllergy }),
@@ -63,7 +63,7 @@ export default function ParentChildren() {
     if (!newMedNote.trim()) return;
 
     try {
-      const response = await fetch('http://localhost:3000/parents/add_note', {
+      const response = await fetch('http://localhost:3000/medical/add_note', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ child_id, new_note: newMedNote }),
@@ -82,7 +82,7 @@ export default function ParentChildren() {
 
   const handleDeleteAllergy = async (child_id: number, allergy: string) => {
     try {
-      const response = await fetch('http://localhost:3000/parents/delete_allergy', {
+      const response = await fetch('http://localhost:3000/medical/delete_allergy', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ child_id, allergy }),
@@ -95,7 +95,7 @@ export default function ParentChildren() {
 
   const handleDeleteMedNote = async (child_id: number, note: string) => {
     try {
-      const response = await fetch('http://localhost:3000/parents/delete_med_note', {
+      const response = await fetch('http://localhost:3000/medical/delete_med_note', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ child_id, medical_note: note }),
@@ -111,7 +111,7 @@ export default function ParentChildren() {
     if (!newAllergy || !newAllergy.trim()) return;
 
     try {
-      const response = await fetch('http://localhost:3000/parents/update_allergy', {
+      const response = await fetch('http://localhost:3000/medical/update_allergy', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ child_id, old_allergy: oldAllergy, new_allergy: newAllergy }),
@@ -135,7 +135,7 @@ export default function ParentChildren() {
     if (!newNote || !newNote.trim()) return;
 
     try {
-      const response = await fetch('http://localhost:3000/parents/update_med_note', {
+      const response = await fetch('http://localhost:3000/medical/update_med_note', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ child_id, old_note: oldNote, new_note: newNote }),
