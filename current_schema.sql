@@ -69,6 +69,7 @@ CREATE TABLE medical_notes
 CREATE TABLE attendance_record
 ( child_id INT,
  dates_absent DATE,
+ reason VARCHAR(500),
  PRIMARY KEY (child_id, dates_absent),
  FOREIGN KEY (child_id) REFERENCES child(child_id) ON DELETE CASCADE
 );
@@ -197,13 +198,13 @@ INSERT INTO medical_notes (child_id, medical_note) VALUES
 (4, 'Seasonal allergies'),
 (5, 'No medical issues');
 
-INSERT INTO attendance_record (child_id, dates_absent) VALUES
-(1, '2026-03-01'),
-(2, '2026-03-02'),
-(3, '2026-03-03'),
-(4, '2026-03-04'),
-(5, '2026-03-05'),
-(6, '2026-04-10');
+INSERT INTO attendance_record (child_id, dates_absent, reason) VALUES
+(1, '2026-03-01', 'High fever started last night; pediatrician recommended staying home for 48 hours.'),
+(2, '2026-03-02', 'Annual family trip to the island; will return next Monday.'),
+(3, '2026-03-03', 'Routine dental check-up in the morning; might arrive late in the afternoon.'),
+(4, '2026-03-04', 'Showing early signs of a cold; resting at home to prevent spreading it to others.'),
+(5, '2026-03-05', 'Attending a family wedding out of town.'),
+(6, '2026-03-06', 'Doctor appointment.');
 
 INSERT INTO belongs_to (child_id, dates_absent) VALUES
 (1, '2026-03-01'),
@@ -211,7 +212,7 @@ INSERT INTO belongs_to (child_id, dates_absent) VALUES
 (3, '2026-03-03'),
 (4, '2026-03-04'),
 (5, '2026-03-05'),
-(6, '2026-04-10');
+(6, '2026-03-06');
 
 INSERT INTO manages_info (child_id, parent_id, edit_date, edit_timestamp) VALUES
 (1, 1, '2026-03-01', '2026-03-01 09:00:00'),
