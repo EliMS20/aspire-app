@@ -1,3 +1,4 @@
+import { useEventsStore } from '@/store/eventsStore';
 import { router } from 'expo-router';
 import { LogOut, Mail, MapPin, Phone, Users } from 'lucide-react-native';
 import { useEffect } from 'react';
@@ -28,10 +29,13 @@ export default function ProfileScreen() {
     fetchEmergencyContacts();
   }, []);
 
-
+  const logoutParentStore = useParentStore((state) => state.logout);
+  const logoutEventsStore = useEventsStore((state) => state.logout);
   const handleLogout = async () => {
     try{
       await auth.signOut();
+      logoutParentStore();
+      logoutEventsStore();
       router.replace("/");
     }
     catch (error: any){

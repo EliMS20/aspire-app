@@ -12,6 +12,7 @@ export const useParentStore = create(
       child_allergies: [],
       child_med_notes: [],
       emergency_contacts: [],
+      absence_counts: [],
 
       setParent: (parentData) => set({ parent: parentData }),
 
@@ -125,9 +126,31 @@ export const useParentStore = create(
         }
       },
 
+      fetchAbsenceCounts: async () => {
+        const { children } = get();
+        if (!children || children.length === 0) return;
+
+        const ids = children.map(child => child.child_id);
+
+        try {
+          const response = await fetch("http://localhost:3000/parents/get_children_monthly_absences", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ child_ids: ids }),
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            set({ absence_counts: data });
+          }
+        } catch (error) {
+          console.error("Error fetching absence counts:", error);
+        }
+      },
+
       logout: () => set({ parent: null, children: [], 
         absences: [], emergency_contacts: [], child_allergies: [],
-        child_med_notes: [], }),
+        child_med_notes: [], absence_counts: [],}),
     }),
     {
       name: 'parent-storage', 

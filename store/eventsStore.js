@@ -15,11 +15,12 @@ export const useEventsStore = create(
                     }
                     const data = await response.json();
                     set({ events: data });
-                    
+
                 } catch (error) {
                     console.error("Error fetching events:", error);
                 }
-            }
+            },
+            logout: () => set({events: [], }),
         }),
         {
             name: 'events-storage', 

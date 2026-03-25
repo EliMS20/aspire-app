@@ -46,6 +46,7 @@ export default function AttendanceScreen() {
   const [reason, setReason] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
+  const fetchAbsenceCounts = useParentStore((state) => state.fetchAbsenceCounts);
   const handleSubmit = async () => {
 
     if (!selectedChildId) {
@@ -67,13 +68,14 @@ export default function AttendanceScreen() {
       });
 
       if (response.ok){
+        await fetchAbsences();
+        await fetchAbsenceCounts();
         setSubmitted(true);
         setTimeout(() => {
           setSubmitted(false);
           setSelectedDate('');
           setReason('');
         }, 3000);
-        await fetchAbsences();
       }
       else{
         const data = await response.json();

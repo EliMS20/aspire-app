@@ -9,8 +9,14 @@ interface Event {
   event_id: number;
   event_info: string;
   event_date: string;
-  manager_first: string;
-  manager_last: string;
+  manager_first: string | null;
+  manager_last: string | null;
+}
+
+interface AbsenceCount {
+  child_id: number;
+  month_number: number;
+  count: number;
 }
 
 export default function HomeScreen() {
@@ -25,21 +31,41 @@ export default function HomeScreen() {
   const [selectedChildId, setSelectedChildId] = useState<number | null>(
     children.length > 0 ? children[0].child_id : null
   );
-
   const selectedChild = children.find(c => c.child_id === selectedChildId);
 
-  // events store
+  // Events
   const events = useEventsStore((state) => state.events);
   const fetchEvents = useEventsStore((state) => state.fetchEvents);
+
+  // Absences
+  const absenceCounts = useParentStore((state) => state.absence_counts) as AbsenceCount[];
+  const fetchAbsenceCounts = useParentStore((state) => state.fetchAbsenceCounts);
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // Build monthlyAbsences for selected child
+  const monthlyAbsences = Array(12).fill(0);
+  if (absenceCounts && selectedChildId) {
+    absenceCounts
+      .filter((item) => item.child_id === selectedChildId)
+      .forEach((item) => {
+        const monthIndex = item.month_number - 1; // MySQL MONTH() returns 1-12
+        monthlyAbsences[monthIndex] = item.count;
+      });
+  }
+
+  const totalAbsences = monthlyAbsences.reduce((sum, val) => sum + val, 0);
+
   useEffect(() => {
     fetchEvents();
+    fetchAbsenceCounts();
   }, []);
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-blue-600">
       <View className='flex-1 bg-gray-50'>
         <ScrollView className="flex-1">
-          {/* Header */}
+          {/* Header and Child Selector */}
           <View className="bg-blue-600 px-6 pt-6 pb-8">
             <View className="flex-row items-center justify-between mb-4">
               <View>
@@ -50,9 +76,9 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View className="mb-4"> 
-              <ScrollView 
-                horizontal 
+            <View className="mb-4">
+              <ScrollView
+                horizontal
                 showsHorizontalScrollIndicator={true}
                 contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 12, gap: 12 }}
               >
@@ -63,8 +89,8 @@ export default function HomeScreen() {
                       key={child.child_id}
                       onPress={() => setSelectedChildId(child.child_id)}
                       className={`rounded-xl p-3 border flex-row items-center w-60 shadow-sm ${
-                        isSelected 
-                          ? 'bg-white border-white' 
+                        isSelected
+                          ? 'bg-white border-white'
                           : 'bg-white/10 border-white/20'
                       }`}
                     >
@@ -77,10 +103,7 @@ export default function HomeScreen() {
                       </View>
 
                       <View className="ml-3">
-                        <Text 
-                          className={`font-medium text-sm ${isSelected ? 'text-blue-900' : 'text-white'}`} 
-                          numberOfLines={1}
-                        >
+                        <Text className={`font-medium text-sm ${isSelected ? 'text-blue-900' : 'text-white'}`} numberOfLines={1}>
                           {child.first_name} {child.last_name}
                         </Text>
                         <Text className={`text-xs ${isSelected ? 'text-blue-600' : 'text-white/70'}`}>
@@ -93,31 +116,40 @@ export default function HomeScreen() {
               </ScrollView>
             </View>
           </View>
-          
 
           {/* Quick Stats */}
           <View className="px-6 -mt-4 mb-6">
             <View className="bg-white rounded-xl shadow-md p-4">
+              {/* Section Label */}
+              <Text className="text-lg font-semibold text-gray-900 mb-3">
+                Quick Stats
+              </Text>
+
               <View className="flex-row">
+                {/* Total Absences */}
                 <View className="flex-1 items-center">
                   <Text className="text-2xl font-semibold text-blue-600">
-                    _%
+                    {totalAbsences}
                   </Text>
-                  <Text className="text-xs text-gray-600 mt-1">Attendance</Text>
+                  <Text className="text-xs text-gray-600 mt-1">
+                    {selectedChild ? `${selectedChild.first_name}'s Total Absences` : 'Total Absences'}
+                  </Text>
                 </View>
+
                 <View className="w-px bg-gray-200" />
+
+                {/* Total Events */}
                 <View className="flex-1 items-center">
                   <Text className="text-2xl font-semibold text-green-600">
                     {events.length}
                   </Text>
                   <Text className="text-xs text-gray-600 mt-1">
-                    Total Future Events
+                    Upcoming Events
                   </Text>
                 </View>
               </View>
             </View>
           </View>
-
 
           {/* Absence Statistics Section */}
           {selectedChild && (
@@ -128,16 +160,27 @@ export default function HomeScreen() {
                 </Text>
                 <BarChart2 color="#6b7280" size={20} />
               </View>
-              
+
               <View className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
                 <Text className="text-sm font-medium text-gray-700 mb-3">
                   {selectedChild.first_name}'s Monthly Absences
                 </Text>
-                
+
                 <View className="h-32 flex-row items-end justify-between px-2 pt-2 border-b border-l border-gray-200">
-                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((month) => (
+                  {months.map((month, index) => (
                     <View key={month} className="items-center flex-1">
-                      <View className="w-4 bg-blue-500/20 rounded-t-sm h-0" /> 
+                      {/* Show number above bar */}
+                      <Text className="text-[10px] text-gray-700 mb-1">
+                        {monthlyAbsences[index] > 0 ? monthlyAbsences[index] : ''}
+                      </Text>
+
+                      {/* Bar */}
+                      <View
+                        className="w-4 bg-blue-500/50 rounded-t-sm"
+                        style={{ height: monthlyAbsences[index] * 10 }}
+                      />
+
+                      {/* Month label */}
                       <Text className="text-[10px] text-gray-400 mt-2">{month}</Text>
                     </View>
                   ))}
@@ -198,6 +241,7 @@ export default function HomeScreen() {
               })}
             </View>
           </View>
+
         </ScrollView>
       </View>
     </SafeAreaView>
