@@ -138,4 +138,15 @@ router.post('/get_children_monthly_absences', async (req, res) => {
     }
 });
 
+router.post('/remove_child', async (req, res) => {
+    const { child_id } = req.body;
+    
+    try {
+        await pool.query('DELETE FROM child WHERE child_id = ?', [child_id]);
+        res.status(200).json({ message: "Child removed" });
+    } catch (e) {
+        res.status(500).json({ message: "Error" });
+    }
+});
+
 module.exports = router;
