@@ -149,4 +149,60 @@ router.post('/remove_child', async (req, res) => {
     }
 });
 
+router.post('/add_emergency_contact', async (req, res) => {
+    const { parent_id, first_name, last_name, contact_phone, relationship } = req.body;
+
+    if (!parent_id || !first_name || !last_name || !contact_phone) {
+        return res.status(400).json({ message: "All fields except relationship are required." });
+    }
+
+    try {
+        const [result] = await pool.query(
+            `INSERT INTO emergency_contacts (parent_id, first_name, last_name, contact_phone, relationship) 
+             VALUES (?, ?, ?, ?, ?)`,
+            [parent_id, first_name, last_name, contact_phone, relationship]
+        );
+
+        res.status(201).json({ 
+            message: "Emergency contact created successfully.",
+            parent_id: parent_id 
+        });
+
+    } catch (e) {        
+        if (e.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ message: "This contact already exists for this parent." });
+        }
+
+        res.status(500).json({ message: "Server error while adding contact." });
+    }
+});
+
+router.post('/delete_emergency_contact', async (req, res) => {
+    const { parent_id, first_name, last_name, contact_phone } = req.body;
+
+    if (!parent_id || !first_name || !last_name || !contact_phone) {
+        return res.status(400).json({ message: "Missing identifying information for the contact." });
+    }
+
+    try {
+        const [result] = await pool.query(
+            `DELETE FROM emergency_contacts 
+             WHERE parent_id = ? 
+             AND first_name = ? 
+             AND last_name = ? 
+             AND contact_phone = ?`,
+            [parent_id, first_name, last_name, contact_phone]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: "Contact not found." });
+        }
+
+        res.status(200).json({ message: "Emergency contact deleted successfully." });
+
+    } catch (e) {
+        res.status(500).json({ message: "Server error while deleting contact." });
+    }
+});
+
 module.exports = router;

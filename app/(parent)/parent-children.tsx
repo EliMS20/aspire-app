@@ -272,7 +272,7 @@ export default function ParentChildren() {
                     {/* DELETE BUTTON */}
                     <View className="mt-4">
                       <Text className="text-red-700 font-semibold mb-2">
-                        ⚠️ This will delete the entire child record!
+                        This will delete the entire child record!
                       </Text>
                       <TouchableOpacity
                         className="bg-red-600 rounded px-4 py-2 items-center"
