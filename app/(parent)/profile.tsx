@@ -1,5 +1,4 @@
 import { useEventsStore } from '@/store/eventsStore';
-import { router } from 'expo-router';
 import { LogOut, Mail, MapPin, Phone, Trash2, Users } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -73,7 +72,6 @@ export default function ProfileScreen() {
       await auth.signOut();
       logoutParentStore();
       logoutEventsStore();
-      router.replace("/");
     }
     catch (error: any){
       window.alert("logout error");

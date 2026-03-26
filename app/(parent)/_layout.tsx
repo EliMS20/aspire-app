@@ -1,7 +1,14 @@
+import { useParentStore } from '@/store/parentStore';
 import { Tabs } from 'expo-router';
 import { Baby, ClipboardList, Home, User } from 'lucide-react-native';
 
-export default function TabsLayout() {
+export default function ParentLayout() {
+  const parent = useParentStore((state) => state.parent);
+
+  if(!parent){
+    return null;
+  }
+
   return (
     <Tabs
       screenOptions={{
