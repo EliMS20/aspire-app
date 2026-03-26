@@ -1,13 +1,50 @@
 import { useEventsStore } from '@/store/eventsStore';
 import { router } from 'expo-router';
-import { LogOut, Mail, MapPin, Phone, Users } from 'lucide-react-native';
+import { LogOut, Mail, MapPin, Phone, Trash2, Users } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { auth } from "../../firebase";
 import { useParentStore } from '../../store/parentStore';
 
 export default function ProfileScreen() {
+
+  const getRequiredInput = (label: string): string | null => {
+    while (true) {
+      const input = window.prompt(label);
+
+      // If user cancels → stop everything
+      if (input === null) return null;
+
+      // If empty → ask again
+      if (!input.trim()) {
+        window.alert(`${label} cannot be empty.`);
+        continue;
+      }
+
+      return input.trim();
+    }
+  };
+
+  const getValidPhone = (): string | null => {
+    while (true) {
+      const input = window.prompt("Enter contact's phone number:");
+
+      // Cancel → stop everything
+      if (input === null) return null;
+
+      const digits = input.replace(/\D/g, "");
+
+      // Check if exactly 10 digits
+      if (digits.length !== 10) {
+        window.alert("Please enter a valid 10-digit phone number.");
+        continue;
+      }
+
+      // Format: xxx-xxx-xxxx
+      return `${digits.slice(0,3)}-${digits.slice(3,6)}-${digits.slice(6)}`;
+    }
+  };
 
   const parent = useParentStore((state) => state.parent);
   const children =  useParentStore((state) => state.children) as {
@@ -39,9 +76,66 @@ export default function ProfileScreen() {
       router.replace("/");
     }
     catch (error: any){
-      Alert.alert("logout error", error.message);
+      window.alert("logout error");
     }
   };
+
+    const handleAddEmergencyContact =  async (contactData: {
+      first_name: string;
+      last_name: string;
+      contact_phone: string;
+      relationship?: string | null;}) => {
+      if (!parent) return;
+
+      try {
+        const response = await fetch("http://localhost:3000/parents/add_emergency_contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            parent_id: parent.parent_id, 
+            ...contactData 
+          }),
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          window.alert(error?.message || "Failed to add emergency contact");
+          return;
+        }
+
+        await fetchEmergencyContacts();
+      } catch (error) {
+        window.alert("An unexpected error occurred");
+      }
+    };
+
+    const handleDeleteEmergencyContact =  async (contactData: {
+      first_name: string;
+      last_name: string;
+      contact_phone: string;}) => {
+      if (!parent) return;
+
+      try {
+        const response = await fetch("http://localhost:3000/parents/delete_emergency_contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            parent_id: parent.parent_id, 
+            ...contactData 
+          }),
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          window.alert(error?.message || "Failed to delete emergency contact");
+          return;
+        }
+
+        await fetchEmergencyContacts();
+      } catch (error) {
+        window.alert("An unexpected error occurred");
+      }
+    };
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-purple-600">
@@ -150,6 +244,7 @@ export default function ProfileScreen() {
             <Text className="font-semibold text-gray-900 mb-3">
               Emergency Contacts
             </Text>
+
             <View className="bg-white rounded-xl shadow-md">
               {emergencyContacts.length === 0 ? (
                 <View className="p-4">
@@ -166,33 +261,68 @@ export default function ProfileScreen() {
                         {contact.first_name} {contact.last_name}
                       </Text>
                       <Text className="text-sm text-gray-600">
-                        Relationship to children: {contact.relationship}
+                        Relationship to children: {contact.relationship || "N/A"}
                       </Text>
                       <Text className="text-sm text-gray-600">
                         ({contact.contact_phone.slice(0,3)}) {contact.contact_phone.slice(4)}
                       </Text>
                     </View>
+
+                    <TouchableOpacity
+                      onPress={async () => {
+                        const confirmDelete = window.confirm(`Delete ${contact.first_name} ${contact.last_name}?`);
+                        if (!confirmDelete) return;
+
+                        await handleDeleteEmergencyContact({
+                          first_name: contact.first_name,
+                          last_name: contact.last_name,
+                          contact_phone: contact.contact_phone,
+                        });
+                      }}
+                    >
+                      <Trash2 color="#dc2626" size={20} />
+                    </TouchableOpacity>
                   </View>
+                                    
                 ))
               )}
+
+              {/* Add Emergency Contact Button at the bottom */}
+              <View className="p-4 border-t border-gray-100">
+                <TouchableOpacity
+                  className="bg-purple-600 px-4 py-2 rounded items-center"
+                  onPress={async () => {
+                    const firstName = getRequiredInput("Enter contact's first name:");
+                    if (firstName === null) return;
+
+                    const lastName = getRequiredInput("Enter contact's last name:");
+                    if (lastName === null) return;
+
+                    const formattedPhone = getValidPhone();
+                    if (formattedPhone === null) return;
+
+
+                    const relationshipInput = window.prompt("Enter relationship to child (optional):");
+                    if (relationshipInput === null) return;
+                    const relationship = relationshipInput.trim() === "" ? null : relationshipInput.trim();
+
+                    await handleAddEmergencyContact({
+                      first_name: firstName,
+                      last_name: lastName,
+                      contact_phone: formattedPhone,
+                      relationship,
+                    });
+                  }}
+                >
+                  <Text className="text-white font-semibold">+ Add Emergency Contact</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
 
-          {/* Settings Options */}
+          {/* Logout */}
           <View className="px-6 mb-6">
             <View className="bg-white rounded-xl shadow-md">
-              {/* <TouchableOpacity className="p-4 border-b border-gray-100 flex-row items-center gap-3">
-                <Bell color="#4b5563" size={20} />
-                <Text className="flex-1 text-gray-900">
-                  Notification Settings
-                </Text>
-                <Text className="text-sm text-gray-500">›</Text>
-              </TouchableOpacity>
-              <TouchableOpacity className="p-4 border-b border-gray-100 flex-row items-center gap-3">
-                <Settings color="#4b5563" size={20} />
-                <Text className="flex-1 text-gray-900">Account Settings</Text>
-                <Text className="text-sm text-gray-500">›</Text>
-              </TouchableOpacity> */}
               <TouchableOpacity className="p-4 flex-row items-center gap-3" onPress={handleLogout}>
                 <LogOut color="#dc2626" size={20} />
                 <Text className="flex-1 text-red-600">Log Out</Text>

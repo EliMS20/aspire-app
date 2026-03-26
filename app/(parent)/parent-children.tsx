@@ -154,6 +154,16 @@ export default function ParentChildren() {
     }
   };
 
+  const deleteChild = useParentStore((state) => state.deleteChild);
+
+  const handleDeleteChild = (child_id: number, childName: string) => {
+    const confirm = window.confirm(`Are you sure you want to delete ${childName}? This action cannot be undone.`);
+    if (confirm) {
+      deleteChild(child_id);
+      window.alert(`${childName} has been deleted.`);
+    }
+  };
+
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-green-600">
       {/* Header */}
@@ -233,30 +243,51 @@ export default function ParentChildren() {
                       <Text className="text-gray-900 font-semibold mb-1">Medical Notes:</Text>
 
 
-                    {childMedNotes.map((note: string, idx: number) => (
-                      <View key={idx} className="flex-row items-center gap-2 mb-1">
-                        <Text className="text-gray-700 text-sm flex-shrink">• {note}</Text>
-                        <TouchableOpacity onPress={() => handleEditMedNote(child.child_id, note)}>
-                          <MaterialIcons name="edit" size={18} color="orange" />
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => handleDeleteMedNote(child.child_id, note)}>
-                          <MaterialIcons name="close" size={18} color="red" />
-                        </TouchableOpacity>
-                      </View>
-                    ))}
+                        {childMedNotes.map((note: string, idx: number) => (
+                          <View key={idx} className="flex-row items-center gap-2 mb-1">
+                            <Text className="text-gray-700 text-sm flex-shrink">• {note}</Text>
+                            <TouchableOpacity onPress={() => handleEditMedNote(child.child_id, note)}>
+                              <MaterialIcons name="edit" size={18} color="orange" />
+                            </TouchableOpacity>
+                            <TouchableOpacity onPress={() => handleDeleteMedNote(child.child_id, note)}>
+                              <MaterialIcons name="close" size={18} color="red" />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
 
-                      {/* Add medical note */}
-                      <View className="flex-row items-center gap-2 mt-2">
-                        <TextInput
-                          value={newMedNote}
-                          onChangeText={setNewMedNote}
-                          placeholder="Add medical note..."
-                          className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
-                        />
-                        <TouchableOpacity onPress={() => handleAddMedNote(child.child_id)}>
-                          <Text className="text-green-600 font-bold text-xl">+</Text>
-                        </TouchableOpacity>
-                      </View>
+                        {/* Add medical note */}
+                        <View className="flex-row items-center gap-2 mt-2">
+                          <TextInput
+                            value={newMedNote}
+                            onChangeText={setNewMedNote}
+                            placeholder="Add medical note..."
+                            className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                          />
+                          <TouchableOpacity onPress={() => handleAddMedNote(child.child_id)}>
+                            <Text className="text-green-600 font-bold text-xl">+</Text>
+                          </TouchableOpacity>
+                        </View>
+                    </View>
+
+                    {/* DELETE BUTTON */}
+                    <View className="mt-4">
+                      <Text className="text-red-700 font-semibold mb-2">
+                        This will delete the entire child record!
+                      </Text>
+                      <TouchableOpacity
+                        className="bg-red-600 rounded px-4 py-2 items-center"
+                        onPress={() => {
+                          const confirm = window.confirm(
+                            `Are you sure you want to delete ${child.first_name} ${child.last_name}? This action cannot be undone.`
+                          );
+                          if (confirm) {
+                            deleteChild(child.child_id);
+                            window.alert(`${child.first_name} ${child.last_name} has been deleted.`);
+                          }
+                        }}
+                      >
+                        <Text className="text-white font-semibold">Delete Child</Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
                 )}

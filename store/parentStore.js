@@ -148,6 +148,27 @@ export const useParentStore = create(
         }
       },
 
+      deleteChild: async (child_id) => {
+        try {
+          const response = await fetch("http://localhost:3000/parents/remove_child", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ child_id: child_id }),
+          });
+
+          if (response.ok) {
+            set((state) => ({
+              children: state.children.filter(c => c.child_id !== child_id),
+              absence_counts: state.absence_counts.filter(a => a.child_id !== child_id),
+              child_allergies: state.child_allergies.filter(a => a.child_id !== child_id),
+              child_med_notes: state.child_med_notes.filter(m => m.child_id !== child_id)
+            }));
+          }
+        } catch (error) {
+          console.error("Delete failed:", error);
+        }
+      },
+
       logout: () => set({ parent: null, children: [], 
         absences: [], emergency_contacts: [], child_allergies: [],
         child_med_notes: [], absence_counts: [],}),
