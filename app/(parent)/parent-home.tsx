@@ -1,4 +1,4 @@
-import { BarChart2, Calendar, Clock } from 'lucide-react-native';
+import { BarChart2, Calendar, Clock, RefreshCw } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -198,13 +198,10 @@ export default function HomeScreen() {
               <View className="flex-row items-center gap-2">
                 {/* Calendar icon */}
                 <Calendar color="#6b7280" size={20} />
-                
-                {/* Refresh button */}
-                <TouchableOpacity
-                  onPress={() => fetchEvents()}
-                  className="bg-blue-600 px-3 py-1 rounded"
-                >
-                  <Text className="text-white text-xs font-semibold">Refresh</Text>
+
+                {/* Refresh icon */}
+                <TouchableOpacity onPress={() => fetchEvents()}>
+                  <RefreshCw color="#1d4ed8" size={20} />
                 </TouchableOpacity>
               </View>
             </View>
