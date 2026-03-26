@@ -195,7 +195,18 @@ export default function HomeScreen() {
               <Text className="text-lg font-semibold text-gray-900">
                 Upcoming Events
               </Text>
-              <Calendar color="#6b7280" size={20} />
+              <View className="flex-row items-center gap-2">
+                {/* Calendar icon */}
+                <Calendar color="#6b7280" size={20} />
+                
+                {/* Refresh button */}
+                <TouchableOpacity
+                  onPress={() => fetchEvents()}
+                  className="bg-blue-600 px-3 py-1 rounded"
+                >
+                  <Text className="text-white text-xs font-semibold">Refresh</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             <View className="gap-3">
