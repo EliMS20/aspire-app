@@ -1,7 +1,13 @@
 import { Tabs } from 'expo-router';
 import { ClipboardList, Home, User } from 'lucide-react-native';
 
+// import { useEmployeeStore } from '@/store/employeeStore'; // uncomment later when login setup
+
 export default function TabsLayout() {
+  // uncomment this code later when you properly set up login
+  // const employee = useEmployeeStore((state) => state.employee);
+  // if (!employee) return null;
+
   return (
     <Tabs
       screenOptions={{

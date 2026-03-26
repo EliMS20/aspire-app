@@ -3,6 +3,8 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
 import { Button, TextInput, View } from "react-native";
 import { auth } from "../../firebase";
+import { useEmployeeStore } from '../../store/employeeStore';
+import { useManagerStore } from '../../store/managerStore';
 import { useParentStore } from '../../store/parentStore';
 
 
@@ -13,6 +15,8 @@ export default function Index() {
 
     const router = useRouter();
     const setParent = useParentStore((state) => state.setParent);
+    const setEmployee = useEmployeeStore((state) => state.setEmployee);
+    const setManager = useManagerStore((state) => state.setManager);
     const fetchChildren = useParentStore((state)=> state.fetchChildren);
 
     const handleLogin = async () => {
@@ -38,9 +42,13 @@ export default function Index() {
         }
 
         else if (data.role === 'employee'){
+          setEmployee(data.user);
+          router.replace("/employee-home");
         }
 
         else if (data.role === 'manager'){
+          setManager(data.user);
+          router.replace("/manager-home");
         }
 
       }
