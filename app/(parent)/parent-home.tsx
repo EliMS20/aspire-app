@@ -33,6 +33,12 @@ export default function HomeScreen() {
   );
   const selectedChild = children.find(c => c.child_id === selectedChildId);
 
+  useEffect(() => {
+    if (children.length > 0 && selectedChildId === null) {
+      setSelectedChildId(children[0].child_id);
+    }
+  }, [children]);
+
   // Events
   const events = useEventsStore((state) => state.events);
   const fetchEvents = useEventsStore((state) => state.fetchEvents);
@@ -58,8 +64,13 @@ export default function HomeScreen() {
 
   useEffect(() => {
     fetchEvents();
-    fetchAbsenceCounts();
   }, []);
+
+  useEffect(() => {
+    if (children.length > 0) {
+      fetchAbsenceCounts();
+    }
+  }, [children]);
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-blue-600">
