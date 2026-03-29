@@ -1,11 +1,11 @@
+import { useManagerStore } from '@/store/managerStore';
 import { Tabs } from 'expo-router';
-import { Home } from 'lucide-react-native';
-// import { useManagerStore } from '@/store/managerStore'; // uncomment when login setup
+import { CalendarDays, Home, Route, Users } from 'lucide-react-native';
 
-export default function ParentLayout() {
-  // uncomment this code later when you properly set up login
-  // const manager = useManagerStore((state) => state.manager);
-  // if (!manager) return null;
+export default function ManagerLayout() {
+  const manager = useManagerStore((state) => state.manager);
+
+  if (!manager) return null;
 
   return (
     <Tabs
@@ -17,7 +17,6 @@ export default function ParentLayout() {
           borderTopWidth: 1,
           borderTopColor: '#e5e7eb',
           backgroundColor: '#ffffff',
-
         },
         tabBarLabelStyle: {
           fontSize: 12,
@@ -27,11 +26,34 @@ export default function ParentLayout() {
       <Tabs.Screen
         name="manager-home"
         options={{
-          title: 'Home',
+          title: 'Dashboard',
           tabBarIcon: ({ color, size }) => <Home color={color} size={size} />,
         }}
       />
 
+      <Tabs.Screen
+        name="people"
+        options={{
+          title: 'People',
+          tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="routes"
+        options={{
+          title: 'Routes',
+          tabBarIcon: ({ color, size }) => <Route color={color} size={size} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="events"
+        options={{
+          title: 'Events',
+          tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} />,
+        }}
+      />
     </Tabs>
   );
 }
