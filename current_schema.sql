@@ -146,6 +146,41 @@ CREATE TABLE events
   FOREIGN KEY (manager_id) REFERENCES manager(employee_id) ON DELETE SET NULL
 );
 
+-- assertion/trigger
+DELIMITER $$
+
+CREATE TRIGGER prevent_multiple_pickup_vehicles_insert
+BEFORE INSERT ON picks_up
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM picks_up
+    WHERE child_id = NEW.child_id
+      AND license_plate <> NEW.license_plate
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Child is already assigned to another pickup vehicle';
+  END IF;
+END$$
+
+CREATE TRIGGER prevent_multiple_pickup_vehicles_update
+BEFORE UPDATE ON picks_up
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM picks_up
+    WHERE child_id = NEW.child_id
+      AND license_plate <> NEW.license_plate
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Child is already assigned to another pickup vehicle';
+  END IF;
+END$$
+
+DELIMITER ;
+
 -- sample data
 INSERT INTO child (child_id, first_name, last_name, birthdate) VALUES
 (1, 'Liam', 'Smith', '2019-05-10'),
