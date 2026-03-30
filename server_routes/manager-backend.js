@@ -620,4 +620,53 @@ router.delete('/routes', async (req, res) => {
   }
 });
 
+router.post('/parents-with-all-children', async (req, res) => {
+  const { child_ids } = req.body;
+
+  if (!Array.isArray(child_ids) || child_ids.length === 0) {
+    return res.status(400).json({ message: 'child_ids must be a non-empty array' });
+  }
+
+  const normalizedIds = [...new Set(child_ids.map(Number).filter((x) => !Number.isNaN(x)))];
+
+  if (normalizedIds.length === 0) {
+    return res.status(400).json({ message: 'child_ids must contain valid numbers' });
+  }
+
+  try {
+    const placeholders = normalizedIds.map(() => '?').join(',');
+
+    const [rows] = await pool.query(
+      `
+      SELECT 
+        p.parent_id,
+        p.first_name,
+        p.last_name,
+        p.email,
+        p.phone_number,
+        p.home_address
+      FROM parent p
+      JOIN manages_info mi ON p.parent_id = mi.parent_id
+      WHERE mi.child_id IN (${placeholders})
+      GROUP BY 
+        p.parent_id,
+        p.first_name,
+        p.last_name,
+        p.email,
+        p.phone_number,
+        p.home_address
+      HAVING COUNT(DISTINCT mi.child_id) = ?
+      ORDER BY p.parent_id ASC
+      `,
+      [...normalizedIds, normalizedIds.length]
+    );
+
+    res.status(200).json(rows);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ message: 'Server error', error: e.message });
+  }
+});
+
+
 module.exports = router;
