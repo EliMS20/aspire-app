@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { ClipboardList, Home, User } from 'lucide-react-native';
+import { ClipboardList, Home, Shield, User } from 'lucide-react-native';
 
 export default function TabsLayout() {
   return (
@@ -33,6 +33,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <ClipboardList color={color} size={size} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="manager-home"
+        options={{
+          title: 'Manager',
+          tabBarIcon: ({ color, size }) => <Shield color={color} size={size} />,
         }}
       />
       <Tabs.Screen

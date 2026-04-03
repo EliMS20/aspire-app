@@ -3,6 +3,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
 import { Button, TextInput, View } from "react-native";
 import { auth } from "../../firebase";
+import { useEmployeeStore } from '../../store/employeeStore';
 import { useParentStore } from '../../store/parentStore';
 
 
@@ -14,6 +15,8 @@ export default function Index() {
     const router = useRouter();
     const setParent = useParentStore((state) => state.setParent);
     const fetchChildren = useParentStore((state)=> state.fetchChildren);
+    const setEmployee = useEmployeeStore((state) => state.setEmployee);
+    const fetchAssignedChildren = useEmployeeStore((state) => state.fetchAssignedChildren);
 
     const handleLogin = async () => {
       try {
@@ -38,9 +41,15 @@ export default function Index() {
         }
 
         else if (data.role === 'employee'){
+          setEmployee(data.user);
+          fetchAssignedChildren();
+          router.replace("/employee-home");
         }
 
         else if (data.role === 'manager'){
+          setEmployee(data.user);
+          fetchAssignedChildren();
+          router.replace("/employee-home");
         }
 
       }
@@ -77,14 +86,30 @@ export default function Index() {
       
       <Button title="Login" onPress={handleLogin} />
         
-    <Link 
-      href="/employee-home" 
+    <Link
+      href="/employee-home"
       onPress={() => router.replace("/employee-home")}
       className="mt-4 text-emerald-600 font-bold"
     >
       Bypass to Employee View
-    </Link> 
-  
+    </Link>
+
+    <Link
+      href="/manager-home"
+      onPress={() => router.replace("/manager-home")}
+      className="mt-4 text-violet-600 font-bold"
+    >
+      Bypass to Manager View
+    </Link>
+
+    <Link
+      href="/parent-home"
+      onPress={() => router.replace("/parent-home")}
+      className="mt-4 text-blue-600 font-bold"
+    >
+      Bypass to Parent View
+    </Link>
+
     </View>
   );
 }
