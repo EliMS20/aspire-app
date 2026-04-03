@@ -1,5 +1,13 @@
 <h1>Aspire daycare management app </h1>
 
+<h2>Tech Stack</h2>
+
+- **Frontend:** React Native + Expo, NativeWind (Tailwind-style classes)
+- **State management:** Zustand (with AsyncStorage persistence)
+- **Backend:** Node.js + Express
+- **Database:** MySQL
+- **Auth:** Firebase Authentication
+
 <h2>INITIAL SETUP: MUST DO THIS FIRST</h2>
 
 <h3>For everyone</h3>
