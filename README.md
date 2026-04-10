@@ -76,6 +76,9 @@ You can try the following accounts:
 - Sample manager account: sarah@daycare.com, password123
 - Sample parent account: alice@example.com, password123
 
+**NOTE THAT THE SIGN-UP PAGE HAS NOT BEEN IMPLEMENTED CORRECTLY AS OF APRIL 10, 2026.**<br>
+**DO NOT ATTEMPT TO USE IT AS IT WILL NOT WORK; ONLY THE LOGIN PAGE WORKS AS INTENDED.**
+
 <h2>SCREENSHOTS</h2>
 
 <h3>Manager Account</h3>
