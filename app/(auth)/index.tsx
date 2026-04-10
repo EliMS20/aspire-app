@@ -1,4 +1,4 @@
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
 import { Button, TextInput, View } from "react-native";
@@ -84,14 +84,7 @@ export default function Index() {
       />
       
       <Button title="Login" onPress={handleLogin} />
-        
-    <Link 
-      href="/employee-home" 
-      onPress={() => router.replace("/employee-home")}
-      className="mt-4 text-emerald-600 font-bold"
-    >
-      Bypass to Employee View
-    </Link> 
+      
   
     </View>
   );
