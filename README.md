@@ -18,12 +18,12 @@ Set up your database using **current_schema.sql**<br>
 
 ```bash
 # inside the mysql shell
-mysql> SOURCE aspire-app/cmpt354.sql;
+mysql> SOURCE aspire-app/current_schema.sql; # ensure to correctly configure your directory
 ```
 or
 
 ```bash
-mysql -u your_username -p < aspire-app/cmpt354.sql
+mysql -u your_username -p < aspire-app/current_schema.sql # ensure to correctly configure your directory
 ```
 
 <h3>Environment Variables</h3>
