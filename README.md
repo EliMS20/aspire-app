@@ -61,6 +61,7 @@ npx expo start
 # let the command fully render everything first
 # you will be given a prompt and a list of instructions when rendering is complete
 # enter w into the prompt once rendering finishes
+# note that it will take a little bit to load everything once you enter w
 ```
 
 Terminal 2:
@@ -75,3 +76,24 @@ You can try the following accounts:
 - Sample manager account: sarah@daycare.com, password123
 - Sample parent account: alice@example.com, password123
 
+<h2>SCREENSHOTS</h2>
+
+<h3>Manager Account</h3>
+
+<img src="screenshots/manager_home.png">
+
+<img src="screenshots/manager_people.png">
+
+<img src="screenshots/manager_routes.png">
+
+<img src="screenshots/manager_events.png">
+
+<h3>Parent Account</h3>
+
+<img src="screenshots/parent_home.png">
+
+<img src="screenshots/parent_children.png">
+
+<img src="screenshots/parent_child_absence.png">
+
+<img src="screenshots/parent_profile.png">
