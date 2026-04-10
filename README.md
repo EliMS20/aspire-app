@@ -13,7 +13,8 @@
 <h3>Database setup</h3>
 
 **This application will only function on a locally hosted mySQL server**<br>
-Set up your database using **current_schema.sql** 
+Set up your database using **current_schema.sql**<br>
+**WARNING: THE SCHEMA IS NAMED 'cmpt354'; EITHER RENAME THE SCHEMA INSIDE <code>current_schema.sql</code> OR ENSURE YOU HAVE NO CONFLICTING DATABASES**<br>
 
 ```bash
 # inside the mysql shell
@@ -29,6 +30,8 @@ mysql -u your_username -p < aspire-app/cmpt354.sql
 
 Create a **copy** of **env.example** and rename the copy to **.env**<br>
 Inside **.env** configure **DB_USER** and **DB_PASSWORD**<br>
+**NOTE: IF YOU RENAMED THE SCHEMA WHEN SETTING UP THE DATABASE WITH <code>current_schema.sql</code> ENSURE TO CONFIGURE <code>DB_DATABASE=</code> AS WELL**
+
 
 ```bash
 DB_HOST=localhost
