@@ -17,14 +17,20 @@ Set up your database using **current_schema.sql**<br>
 **WARNING: THE SCHEMA IS NAMED 'cmpt354'; EITHER RENAME THE SCHEMA INSIDE <code>current_schema.sql</code> OR ENSURE YOU HAVE NO CONFLICTING DATABASES**<br>
 
 ```bash
-# inside the mysql shell
+# inside the mySQL CLI
+# THIS IS THE RECOMMENDED OPTION FOR WINDOWS (i.e. do everything directly in the mySQL CLI)
 mysql> SOURCE aspire-app/current_schema.sql; # ensure to correctly configure your directory
+
+# example directory: /path/to/aspire-app/current_schema.sql
+# example directory (windows): C:/Users/user/aspire-app/current_schema.sql
 ```
 or
 
 ```bash
 # WARNING: THIS IS A BASH COMMAND
 mysql -u your_username -p < aspire-app/current_schema.sql # ensure to correctly configure your directory
+
+# example directory: /path/to/aspire-app/current_schema.sql
 ```
 
 <h3>Environment Variables</h3>
