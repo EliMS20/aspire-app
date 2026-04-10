@@ -22,6 +22,8 @@ export const useManagerStore = create(
       parents: [],
       children: [],
       routes: [],
+      divisionParents: [],
+      divisionQueryRan: false,
 
       setManager: (managerData) => set({ manager: managerData }),
 
@@ -303,6 +305,22 @@ export const useManagerStore = create(
         await get().fetchSummary();
       },
 
+      fetchParentsWithAllChildren: async (child_ids) => {
+        const response = await fetch('http://localhost:3000/manager/parents-with-all-children', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ child_ids }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Failed to run division query');
+
+        set({
+          divisionParents: data,
+          divisionQueryRan: true,
+        });
+      },
+
       logout: () => set({
         manager: null,
         summary: { events: 0, employees: 0, parents: 0, children: 0, routes: 0 },
@@ -311,6 +329,8 @@ export const useManagerStore = create(
         parents: [],
         children: [],
         routes: [],
+        divisionParents: [],
+        divisionQueryRan: false,
       }),
     }),
     {

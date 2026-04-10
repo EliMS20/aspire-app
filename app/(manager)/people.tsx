@@ -47,6 +47,10 @@ export default function PeopleScreen() {
   const assignChildToParent = useManagerStore((state) => state.assignChildToParent);
   const unassignChildFromParent = useManagerStore((state) => state.unassignChildFromParent);
 
+  const divisionParents = useManagerStore((state) => state.divisionParents);
+  const fetchParentsWithAllChildren = useManagerStore((state) => state.fetchParentsWithAllChildren);
+  const divisionQueryRan = useManagerStore((state) => state.divisionQueryRan);
+
   useEffect(() => {
     fetchEmployees();
     fetchParents();
@@ -285,6 +289,60 @@ export default function PeopleScreen() {
                 >
                   <Text className="text-white font-semibold">+ Add Child</Text>
                 </TouchableOpacity>
+                
+                <TouchableOpacity
+                  className="bg-blue-600 rounded px-4 py-3 items-center mb-4"
+                  onPress={async () => {
+                    const childIdsText = window.prompt(
+                      'Enter child IDs, comma separated.\nExample: 1,2,3'
+                    );
+                    if (childIdsText === null) return;
+
+                    const child_ids = childIdsText
+                      .split(',')
+                      .map((x) => Number(x.trim()))
+                      .filter((x) => !Number.isNaN(x));
+
+                    if (child_ids.length === 0) {
+                      window.alert('Please enter at least one valid child ID.');
+                      return;
+                    }
+
+                    try {
+                      await fetchParentsWithAllChildren(child_ids);
+                    } catch (e: any) {
+                      window.alert(e.message);
+                    }
+                  }}
+                >
+                  <Text className="text-white font-semibold">
+                    Find Parents Assigned to All Selected Children
+                  </Text>
+                </TouchableOpacity>
+
+                {divisionQueryRan && (
+                  <View className="bg-white rounded-xl shadow-md p-5 mb-4">
+                    <Text className="font-semibold text-gray-900 mb-3">
+                      Parents Assigned to All Selected Children
+                    </Text>
+
+                    {divisionParents.length === 0 ? (
+                      <Text className="text-sm text-gray-600">
+                        No parent is assigned to all of the selected children.
+                      </Text>
+                    ) : (
+                      divisionParents.map((parent: any) => (
+                        <View key={parent.parent_id} className="mb-3">
+                          <Text className="font-medium text-gray-900">
+                            {parent.first_name} {parent.last_name}
+                          </Text>
+                          <Text className="text-sm text-gray-600">{parent.email}</Text>
+                          <Text className="text-sm text-gray-600">{parent.phone_number}</Text>
+                        </View>
+                      ))
+                    )}
+                  </View>
+                )}
 
                 {children.map((child: any) => (
                   <View key={child.child_id} className="bg-white rounded-xl shadow-md p-5 mb-3">
