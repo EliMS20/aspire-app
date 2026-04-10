@@ -12,7 +12,7 @@
 
 <h3>Database setup</h3>
 
-**This application has only been tested with mySQL**<br>
+**This application will only function on a locally hosted mySQL server**<br>
 Set up your database using **current_schema.sql** 
 
 ```bash
