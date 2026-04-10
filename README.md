@@ -23,6 +23,7 @@ mysql> SOURCE aspire-app/current_schema.sql; # ensure to correctly configure you
 or
 
 ```bash
+# WARNING: THIS IS A BASH COMMAND
 mysql -u your_username -p < aspire-app/current_schema.sql # ensure to correctly configure your directory
 ```
 
