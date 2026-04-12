@@ -14,7 +14,7 @@
 
 **This application will only function on a locally hosted mySQL server**<br>
 Set up your database using **current_schema.sql**<br>
-**WARNING: THE SCHEMA IS NAMED 'cmpt354'; EITHER RENAME THE SCHEMA INSIDE <code>current_schema.sql</code> OR ENSURE YOU HAVE NO CONFLICTING DATABASES**<br>
+**WARNING: THE SCHEMA IS NAMED 'aspire'; EITHER RENAME THE SCHEMA INSIDE <code>current_schema.sql</code> OR ENSURE YOU HAVE NO CONFLICTING DATABASES**<br>
 
 ```bash
 # inside the mySQL CLI
@@ -44,7 +44,7 @@ Inside **.env** configure **DB_USER** and **DB_PASSWORD**<br>
 DB_HOST=localhost
 DB_USER=root # your username
 DB_PASSWORD= # the mysql password for your user
-DB_DATABASE=cmpt354
+DB_DATABASE=aspire
 PORT=3000
 ```
 
