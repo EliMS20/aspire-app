@@ -1,6 +1,6 @@
-CREATE SCHEMA `cmpt354`;
+CREATE SCHEMA `aspire`;
 
-USE cmpt354;
+USE aspire;
 
 
 -- tables
