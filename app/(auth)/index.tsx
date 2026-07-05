@@ -83,7 +83,12 @@ export default function Index() {
         secureTextEntry
       />
       
-      <Button title="Login" onPress={handleLogin} />
+      <View className="flex-row gap-x-3 justify-center items-center">
+        <Button title="I am an employee" 
+          onPress={() => alert("Not implemented yet")}/>
+        <Button title="Login" onPress={handleLogin} />
+      </View>
+      
       
   
     </View>

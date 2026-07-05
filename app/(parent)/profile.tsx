@@ -194,7 +194,7 @@ export default function ProfileScreen() {
                   <View>
                     <Text className="text-xs text-gray-500">Address</Text>
                     <Text className="text-sm text-gray-700">
-                      {parent.home_address}
+                      {parent.home_address || "Not provided"}
                     </Text>
                   </View>
                 </View>
