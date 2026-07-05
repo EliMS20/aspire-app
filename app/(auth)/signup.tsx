@@ -69,6 +69,13 @@ const signup = () => {
         const responseData = await response.json();
         if (response.ok){
           alert("successfully registered account")
+          setFirstName("")
+          setLastName("")
+          setEmail("")
+          setPhoneNum("")
+          setAddress("")
+          setPassword("")
+
         } else{
           alert(`error signing up: ${responseData.error || responseData.message || 'Unknown error'}`)
         }
