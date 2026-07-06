@@ -91,6 +91,26 @@ export default function AttendanceScreen() {
 
   };
 
+  const handleDateInput = (e: React.ChangeEvent<HTMLInputElement>) =>{
+    const selectedDateStr = e.target.value;
+    if (!selectedDateStr) return;
+
+    const selectedDateObj = new Date(selectedDateStr + 'T00:00:00')
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+    if (selectedDateObj < today){
+      window.alert("You cannot report an absence for a past date.")
+    } else if (selectedDateObj.getTime() === today.getTime()){
+      window.alert(
+        `Please call the office at 123-123-9999 to report absences for today (${today.toLocaleDateString()})`);
+    } else{
+      setSelectedDate(selectedDateStr)
+    }
+
+  }
+
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-orange-600">
       <View className='flex-1 bg-gray-50'>
@@ -188,7 +208,7 @@ export default function AttendanceScreen() {
                       <input
                         type="date"
                         value={selectedDate}
-                        onChange={(e) => setSelectedDate(e.target.value)}
+                        onChange={handleDateInput}
                         className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900"
                       />
                     </View>

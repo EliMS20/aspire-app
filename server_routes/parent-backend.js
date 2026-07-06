@@ -85,6 +85,15 @@ router.post('/upload_absence', async (req, res) => {
         return res.status(400).json({ message: 'child_id and date_absent are required' });
     }
 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const date_absent_obj = new Date(date_absent + 'T00:00:00')
+
+    if (date_absent_obj <= today){
+        return res.status(400).json(
+            {message: `user attempted to upload a date before or after today's date (${today})`})
+    }
+
     try {
         // insert into attendance_record
         await pool.query(`
