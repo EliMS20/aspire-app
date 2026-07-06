@@ -22,7 +22,7 @@ export default function AuthLayout() {
     <Tabs.Screen
         name="index"
         options={{
-            title: 'Login',
+            title: 'Log in',
             headerShown: false,
             tabBarIcon: ({color, size}) => (<LogInIcon color={color} size={size} />)
         }}
@@ -31,7 +31,7 @@ export default function AuthLayout() {
     <Tabs.Screen
         name="signup"
         options={{
-            title: 'Sign-up',
+            title: 'Sign up',
             headerShown: false,
             tabBarIcon: ({color, size}) => (<FilePen color={color} size={size} />)
         }}

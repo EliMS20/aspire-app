@@ -69,46 +69,52 @@ export default function Index() {
 
 
   return (
-    <View className="flex-1 items-center justify-center bg-white">
-      <TextInput
-        placeholder="Email"
-        placeholderTextColor="gray"
-        value={email}
-        onChangeText={setEmail}
-        className="border w-full p-2 mb-2 rounded"
-        autoCapitalize="none"
-        keyboardType="email-address"
-      />
+    <View className="flex-1 items-center justify-center bg-gray-100">
+      <View 
+      className=
+      "flex-col gap-y-3 w-full max-w-md bg-white p-6 rounded-xl border border-gray-200 shadow-sm"
+      >
+        <Text className="text-center text-lg font-bold">
+          Log in  
+        </Text>
 
-      <TextInput
-        placeholder="Password"
-        placeholderTextColor="gray"
-        value={password}
-        onChangeText={setPassword}
-        className="border w-full p-2 mb-4 rounded"
-        secureTextEntry
-      />
+        <TextInput
+          placeholder="Email"
+          placeholderTextColor="gray"
+          value={email}
+          onChangeText={setEmail}
+          className="border w-full p-2 mb-2 rounded"
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
 
-      <View className="flex-col gap-y-3 justify-center items-center">
+        <TextInput
+          placeholder="Password"
+          placeholderTextColor="gray"
+          value={password}
+          onChangeText={setPassword}
+          className="border w-full p-2 mb-4 rounded"
+          secureTextEntry
+        />
 
-        <View className="flex-row gap-x-4 justify-center items-center" >
-          {userTypes.map((role) => (
-            <View key={role} className="flex-row gap-x-1 justify-center items-center">
-              <Checkbox 
-              value={selectedUserType === role}
-              onValueChange={() => setUserType(role)} 
-              color={(selectedUserType === role) ? "blue" : undefined}
-              />
-              <Text className="text-base">{role.charAt(0).toUpperCase() + role.slice(1)}</Text>
-            </View>
-          ))}
+        <View className="flex-col gap-y-3 justify-center items-center">
+
+          <View className="flex-row gap-x-4 justify-center items-center" >
+            {userTypes.map((role) => (
+              <View key={role} className="flex-row gap-x-1 justify-center items-center">
+                <Checkbox 
+                value={selectedUserType === role}
+                onValueChange={() => setUserType(role)} 
+                color={(selectedUserType === role) ? "blue" : undefined}
+                />
+                <Text className="text-base">{role.charAt(0).toUpperCase() + role.slice(1)}</Text>
+              </View>
+            ))}
+          </View>
+
+          <Button title="Log in" onPress={handleLogin} />
         </View>
-
-        <Button title="Login" onPress={handleLogin} />
       </View>
-      
-      
-  
     </View>
   );
 }
